@@ -58,7 +58,11 @@
   font-size: 14px;
   line-height: 1;
   color: #2d3134;
-  text-transform: lowercase;
+  text-transform: uppercase;
+}
+
+:global(html[lang="kk"]) .languageSwitch {
+  font-weight: 500;
 }
 
 .languageGroup {
@@ -75,6 +79,7 @@
   background: transparent;
   font: inherit;
   color: inherit;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     color 180ms ease,
@@ -135,7 +140,7 @@
   transform: translate(-50%, -50%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 320ms ease-in-out;
 }
 
 .previewVisible {
@@ -153,10 +158,18 @@
 .previewImageActive {
   opacity: 1;
   transform: none;
+  transition: opacity 320ms ease-in-out;
 }
 
 .previewImage {
   object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview,
+  .previewImageWrap {
+    transition: none;
+  }
 }
 
 .nav {
@@ -226,6 +239,11 @@
   white-space: nowrap;
 }
 
+:global(html[lang="kk"]) .navNumber,
+:global(html[lang="kk"]) .navLabel {
+  font-weight: 500;
+}
+
 .navItemActive {
   color: #ffffff;
   transform: translateY(-2px);
@@ -258,7 +276,7 @@
 
 .logo {
   display: block;
-  font-family: var(--font-commissioner-display);
+  font-family: var(--font-brand);
   font-weight: 800;
   font-size: 23vw;
   line-height: 0.8;
@@ -356,7 +374,7 @@
   text-wrap: balance;
 }
 
-/* Activist lacks Kazakh glyphs; use one complete font for the whole quote. */
+/* Keep the Kazakh quote's tuned weight and tracking with the global font pair. */
 :global(html[lang="kk"]) .quoteText {
   font-family: var(--font-body);
   font-weight: 600;

@@ -104,7 +104,7 @@
   font-family: var(--font-activist);
   font-size: 13px;
   line-height: 1;
-  text-transform: lowercase;
+  text-transform: uppercase;
   text-decoration: none;
   color: #f2f0eb;
   position: relative;

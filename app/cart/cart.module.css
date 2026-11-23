@@ -47,7 +47,7 @@
 .trigger:focus-visible, .dialog :is(a, button):focus-visible, .checkout :is(a, button):focus-visible { outline: 2px solid #ce1616; outline-offset: 3px; }
 .checkout { min-height: 100svh; padding: 1.5rem; background: #f2f0eb; color: #2d3134; }
 .checkoutHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.logo { color: #ce1616; font: 800 2.5rem/.84 var(--font-commissioner-display); }
+.logo { color: #ce1616; font: 800 2.5rem/.84 var(--font-brand); }
 .checkoutContent { max-width: 880px; margin: 3rem auto; }
 .checkoutContent h1 { margin: 1.5rem 0; font: 800 clamp(2rem, 4vw, 3.5rem)/1.1 var(--font-commissioner-display); letter-spacing: -.045em; }
 .checkoutContent .items { margin-block: 2rem; border-block: 1px solid #2d313440; }

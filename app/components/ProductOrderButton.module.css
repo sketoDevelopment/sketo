@@ -20,15 +20,20 @@
   color: #2d3134;
   font-family: var(--font-activist);
   font-size: 13px;
+  font-weight: 400;
   line-height: 1;
   text-align: center;
-  text-transform: lowercase;
+  text-transform: uppercase;
   text-decoration: none;
   position: relative;
   overflow: hidden;
   isolation: isolate;
   cursor: pointer;
   transition: color 180ms ease, transform 180ms ease;
+}
+
+:global(html[lang="kk"]) .button {
+  font-weight: 600;
 }
 
 .button::before {

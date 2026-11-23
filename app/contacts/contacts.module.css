@@ -50,6 +50,12 @@
   min-width: 0;
 }
 
+.cityTabs { display: flex; gap: 1.5rem; border-bottom: 1px solid rgba(45, 49, 52, 0.18); }
+.cityTab { position: relative; padding: 0 0 0.65rem; background: none; border: 0; color: #2d3134; font-family: var(--font-basis-mono); font-size: 12px; text-transform: uppercase; opacity: 0.55; cursor: pointer; }
+.cityTab[aria-pressed="true"] { opacity: 1; }
+.cityTab[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: #ce1616; }
+.cityTab:focus-visible { outline: 2px solid #ce1616; outline-offset: 3px; }
+
 .brandLink {
   display: inline-grid;
   gap: 0.1rem;
@@ -63,7 +69,7 @@
 }
 
 .brandLogo {
-  font-family: var(--font-commissioner-display);
+  font-family: var(--font-brand);
   font-size: clamp(2rem, 3vw, 3rem);
   line-height: 0.9;
   font-weight: 800;

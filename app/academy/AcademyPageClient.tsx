@@ -84,16 +84,18 @@ const content = {
         role: "тәлімгер / қуыру / сапаны бақылау / жұмыс процестері",
         image: "/photo/academy/mentors/anuar.JPEG",
         stats: [
-          "индустрияда 5 жылдан астам тәжірибе",
+          "кофе индустриясында 5 жылдан астам тәжірибе",
           "шеф-бариста, жаттықтырушы, сапа бақылаушысы, қуырушы",
-          "кофе чемпионаттарына қатысқан",
+          "кофе чемпионаттарының қатысушысы және жүлдегері",
         ],
         focus: [
-          "қуыру және сапаны бақылау",
+          "бар эргономикасы",
+          "концептуалды сусын мәзірлерін әзірлеу",
           "дәм мен экстракцияны баптау",
+          "қуыру цехтарын іске қосу және сапаны бақылау",
           "кофехананың жұмыс процестері",
         ],
-        note: "Тбилисиде 2,5 жыл жұмыс істеп, Probarista кофеханасын ашуға қатысқан.",
+        note: "Грузияда 2,5 жыл жұмыс істеді: Probarista кофеханасын ашуға және жергілікті кофе индустриясын дамытуға қатысты.\nҚазақстан мен Грузия чемпионаттарының қатысушысы және жүлдегері.\nPre-Open de Cata Asia 2025 чемпионатының финалисі.",
       },
     ],
     faq: [
@@ -189,16 +191,18 @@ const content = {
         role: "mentor / roasting / qc / operations",
         image: "/photo/academy/mentors/anuar.JPEG",
         stats: [
-          "более 5 лет в индустрии",
-          "шеф-бариста, тренер, qc, обжарщик",
-          "участвовал в кофейных чемпионатах",
+          "более 5 лет в кофейной индустрии",
+          "шеф-бариста, тренер, QC, обжарщик",
+          "участник и призёр кофейных чемпионатов",
         ],
         focus: [
-          "обжарка и контроль качества",
+          "эргономика бара",
+          "разработка концептуальных меню напитков",
           "настройка вкуса и экстракции",
+          "запуск обжарочных цехов и контроль качества",
           "рабочие процессы кофейни",
         ],
-        note: "2,5 года работал в Тбилиси и участвовал в открытии кофейни Probarista.",
+        note: "2,5 года работал в Грузии: участвовал в открытии кофейни Probarista и развитии местной кофейной индустрии.\nУчастник и призёр чемпионатов Казахстана и Грузии.\nФиналист чемпионата Pre-Open de Cata Asia 2025.",
       },
     ],
     faq: [
@@ -288,16 +292,18 @@ const content = {
         role: "mentor / roasting / qc / operations",
         image: "/photo/academy/mentors/anuar.JPEG",
         stats: [
-          "5+ years in the industry",
-          "head barista, trainer, qc, roaster",
-          "participant in coffee championships",
+          "more than 5 years in the coffee industry",
+          "head barista, trainer, QC, roaster",
+          "coffee championship participant and prize winner",
         ],
         focus: [
-          "roasting and quality control",
-          "flavor calibration and extraction",
+          "bar ergonomics",
+          "conceptual drink menu development",
+          "flavour and extraction calibration",
+          "launching roasting facilities and quality control",
           "coffee shop operating processes",
         ],
-        note: "Worked in Tbilisi for 2.5 years and took part in launching Probarista.",
+        note: "Worked in Georgia for 2.5 years, helping open Probarista and develop the local coffee industry.\nParticipant and prize winner in championships in Kazakhstan and Georgia.\nFinalist of the Pre-Open de Cata Asia 2025 championship.",
       },
     ],
     faq: [
@@ -363,7 +369,7 @@ export default function AcademyPageClient({
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><LocalizedText text="academy as system" /></p>
             <h1 className={styles.title}>
-              sketo.
+              <span className={styles.brandName}>sketo.</span>
               <br />
               <LocalizedText text="academy" /></h1>
             <p className={styles.lead}>{copy.lead}</p>

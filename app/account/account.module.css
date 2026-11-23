@@ -17,7 +17,7 @@ button.exit { border: 0; background: none; cursor: pointer; }
 .header { min-height: 80px; padding: 1.5rem 1.5rem 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .header > :last-child { justify-self: end; }
 .back { width: fit-content; font: 12px/1.4 var(--font-basis-mono); letter-spacing: .08em; text-transform: uppercase; }
-.logo { display: inline-block; font: 800 2.5rem/.84 var(--font-commissioner-display); color: #ce1616; transition: transform 180ms ease; }
+.logo { display: inline-block; font: 800 2.5rem/.84 var(--font-brand); color: #ce1616; transition: transform 180ms ease; }
 .logo:hover, .logo:focus-visible { transform: translateY(-2px); }
 .layout { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); width: 100%; max-width: 1500px; margin: 0 auto; padding: 2rem 1.5rem; }
 .eyebrow { margin: 0 0 .8rem; font: 12px/1.4 var(--font-basis-mono); letter-spacing: .12em; text-transform: uppercase; color: #666967; }

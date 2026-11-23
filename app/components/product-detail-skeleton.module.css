@@ -1,7 +1,7 @@
 .page { min-height: 100svh; background: #f2f0eb; color: #2d3134; }
 .contentShell { padding: 2rem 1.5rem 3rem; }
 .topBar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2.5rem; }
-.logo { color: #ce1616; font: 800 2.5rem/.84 var(--font-commissioner-display); }
+.logo { color: #ce1616; font: 800 2.5rem/.84 var(--font-brand); }
 .language { display: flex; gap: .6rem; line-height: 0; }
 .language > span:nth-child(n + 2) { opacity: .55; }
 .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(20rem, .8fr); gap: 1.5rem 2.5rem; align-items: start; }

@@ -80,23 +80,18 @@ export default function Footer({ language }: FooterProps) {
           <Link href="/contacts" className={styles.footerLink}>
             {language === "kz" ? "Байланыс беті" : language === "en" ? "Contact page" : "Страница контактов"}
           </Link>
-          <a
-            href="https://maps.app.goo.gl/cFffiJuC9Q692hYv6"
-            className={styles.footerLink}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Google Maps
-          </a>
-          <a href="tel:+77473835398" className={styles.footerLink}>
-            +7 747 383 5398
-          </a>
-          <p className={styles.footerText}>
-            {language === "kz" ? "Астана, Мұхтар Әуезов көшесі, 2" : language === "en"
-              ? "Astana, 2 Mukhtar Auezov St."
-              : "Астана, ул. Мухтара Ауэзова, 2"}
-          </p>
-         
+          <div className={styles.footerLocation}>
+            <a href="https://maps.app.goo.gl/cFffiJuC9Q692hYv6" className={styles.footerLink} target="_blank" rel="noreferrer">
+              {language === "kz" ? "Астана, Мұхтар Әуезов көшесі, 2" : language === "en" ? "Astana, 2 Mukhtar Auezov St." : "Астана, ул. Мухтара Ауэзова, 2"}
+            </a>
+            <a href="tel:+77473835398" className={styles.footerLink}>+7 747 383 53 98</a>
+          </div>
+          <div className={styles.footerLocation}>
+            <a href="https://maps.app.goo.gl/JPp5vNd29ZqJdGwo8" className={styles.footerLink} target="_blank" rel="noreferrer">
+              {language === "kz" ? "Алматы, Бекхожин көшесі, 6" : language === "en" ? "Almaty, 6 Bekhozhin St." : "Алматы, ул. Бекхожина, 6"}
+            </a>
+            <a href="tel:+77072782028" className={styles.footerLink}>+7 707 278 20 28</a>
+          </div>
         </div>
       </div>
     </footer>

@@ -19,7 +19,7 @@
   z-index: 20;
   pointer-events: auto;
   display: inline-flex;
-  font-family: var(--font-commissioner-display);
+  font-family: var(--font-brand);
   font-size: 2.5rem;
   line-height: 0.84;
   font-weight: 800;

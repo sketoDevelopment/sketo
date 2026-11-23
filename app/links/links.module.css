@@ -1,0 +1,27 @@
+.page { min-height: 100svh; background: #f2f0eb; color: #2d3134; }
+.sheet { max-width: 640px; margin: 0 auto; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; }
+.logo { display: block; width: 120px; flex-shrink: 0; }
+.logo img { width: 100%; height: auto; }
+.photo { position: relative; width: 100%; aspect-ratio: 2.4; overflow: hidden; }
+.photo img { object-fit: cover; }
+.content { padding: 0 1.5rem; }
+.intro { padding: 1.6rem 0 1.5rem; }
+.intro h1 { font-family: var(--font-activist); font-size: clamp(3.2rem, 10.5vw, 5rem); line-height: .95; letter-spacing: -.04em; text-transform: uppercase; color: #ce1616; }
+.descriptor { margin-top: .8rem; max-width: 48ch; font-family: var(--font-basis-mono); font-size: 10px; line-height: 1.6; text-transform: uppercase; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; min-height: 44px; border: 1px solid #2d3134; border-radius: 999px; padding: .65rem 1.25rem; font-family: var(--font-activist); font-size: 14px; line-height: 1; text-transform: uppercase; transition: color 180ms ease, background-color 180ms ease; }
+.website { margin-top: 1rem; min-width: 190px; justify-content: space-between; font-size: 21px; }
+.place { padding: 1.25rem 0; border-top: 1px solid #2d313459; }
+.place h2 { color: #ce1616; font-family: var(--font-activist); font-size: 2rem; line-height: 1; text-transform: uppercase; margin-bottom: .5rem; }
+.address, .hours { font-family: var(--font-basis-mono); font-size: 11px; line-height: 1.6; text-transform: uppercase; }
+.address { display: block; width: fit-content; }
+.hours { margin-top: .2rem; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .85rem; }
+.footer { border-top: 1px solid #2d313459; padding: 1.25rem 0 max(1.5rem, env(safe-area-inset-bottom)); }
+.footer a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 13px/1 var(--font-basis-mono); text-transform: uppercase; }
+.page a:focus-visible { outline: 2px solid #ce1616; outline-offset: 4px; }
+:global(html[lang="kk"]) .place h2, :global(html[lang="kk"]) .button { font-family: var(--font-body); font-weight: 600; }
+@media (hover: hover) { .button:hover { background: #2d3134; color: #f2f0eb; } .address:hover, .footer a:hover { color: #ce1616; } }
+@media (min-width: 700px) { .page { padding: 2rem 0; } .sheet { border-inline: 1px solid #2d31341a; } .header, .content { padding-inline: 2rem; } }
+@media (max-width: 360px) { .header { padding: 1rem; } .content { padding-inline: 1rem; } .logo { width: 100px; } .button { padding-inline: .9rem; gap: .6rem; } }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }

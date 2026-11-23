@@ -146,6 +146,8 @@
   text-transform: capitalize;
 }
 
+.brandName { font-family: var(--font-brand); }
+
 .lead,
 .systemText p,
 .mentorNote,
@@ -614,6 +616,7 @@
 
 .mentorNote {
   max-width: 34rem;
+  white-space: pre-line;
 }
 
 .editorialMentor {
