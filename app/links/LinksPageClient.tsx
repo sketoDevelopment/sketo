@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import Link from 'next/link';
 import LanguageSwitch from '../components/LanguageSwitch';
 import usePersistentLanguage from '../components/usePersistentLanguage';
 import type { Language } from '../components/language';
@@ -23,7 +22,7 @@ export default function LinksPageClient({ initialLanguage }: { initialLanguage: 
   return <main className={styles.page}>
     <div className={styles.sheet}>
       <header className={styles.header}>
-        <Link href="/" aria-label="Sketo" className={styles.logo}><Image src="/logo.PNG" alt="Sketo" width={220} height={88} /></Link>
+        <span className={styles.logo}><Image src="/logo.PNG" alt="Sketo" width={220} height={88} /></span>
         <LanguageSwitch value={language} onChange={setLanguage} />
       </header>
       <div className={styles.photo}>
@@ -33,10 +32,6 @@ export default function LinksPageClient({ initialLanguage }: { initialLanguage: 
         <section className={styles.intro}>
           <h1>Your coffee<br />partner</h1>
           <p className={styles.descriptor}>Coffee · Equipment · Accessories · Academy</p>
-          <Link href="/" className={`${styles.button} ${styles.website}`}>
-            <span>{language === 'kz' ? 'Сайтқа өту' : language === 'en' ? 'Visit website' : 'На сайт'}</span>
-            <svg width="25" height="18" viewBox="0 0 25 18" fill="none" aria-hidden="true"><path d="M1 9h22M15 1l8 8-8 8" stroke="currentColor" strokeWidth="1.5" /></svg>
-          </Link>
         </section>
         {places.map(place => <section key={place.id} className={styles.place} aria-labelledby={`city-${place.id}`}>
           <h2 id={`city-${place.id}`}>{place.name[language]}</h2>

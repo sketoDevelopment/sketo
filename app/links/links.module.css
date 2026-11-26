@@ -10,7 +10,6 @@
 .intro h1 { font-family: var(--font-activist); font-size: clamp(3.2rem, 10.5vw, 5rem); line-height: .95; letter-spacing: -.04em; text-transform: uppercase; color: #ce1616; }
 .descriptor { margin-top: .8rem; max-width: 48ch; font-family: var(--font-basis-mono); font-size: 10px; line-height: 1.6; text-transform: uppercase; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; min-height: 44px; border: 1px solid #2d3134; border-radius: 999px; padding: .65rem 1.25rem; font-family: var(--font-activist); font-size: 14px; line-height: 1; text-transform: uppercase; transition: color 180ms ease, background-color 180ms ease; }
-.website { margin-top: 1rem; min-width: 190px; justify-content: space-between; font-size: 21px; }
 .place { padding: 1.25rem 0; border-top: 1px solid #2d313459; }
 .place h2 { color: #ce1616; font-family: var(--font-activist); font-size: 2rem; line-height: 1; text-transform: uppercase; margin-bottom: .5rem; }
 .address, .hours { font-family: var(--font-basis-mono); font-size: 11px; line-height: 1.6; text-transform: uppercase; }
