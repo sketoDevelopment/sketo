@@ -8,10 +8,46 @@ import * as schema from "./schema";
 type Database = ReturnType<typeof drizzle<typeof schema>>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Lane = "accessory-read" | "accessory-write" | "staff-auth";
+type LaneWaiter = { resolve: (release: () => void) => void; timer: ReturnType<typeof setTimeout> };
+type LaneState = { active: number; waiters: LaneWaiter[] };
 declare global {
-  var __sketoDatabaseLanesV1__: Partial<Record<Lane, number>> | undefined;
+  var __sketoDatabaseLanesV2__: Partial<Record<Lane, LaneState>> | undefined;
 }
 const limits: Record<Lane, number> = { "accessory-read": 3, "accessory-write": 2, "staff-auth": 2 };
+const maxWaiters = 12;
+const admissionTimeoutMs = 12_000;
+
+async function acquireLane(lane: Lane): Promise<() => void> {
+  const lanes = globalThis.__sketoDatabaseLanesV2__ ??= {};
+  const state = lanes[lane] ??= { active: 0, waiters: [] };
+  const release = () => {
+    const next = state.waiters.shift();
+    if (next) {
+      clearTimeout(next.timer);
+      next.resolve(release);
+    } else {
+      state.active--;
+    }
+  };
+  if (state.active < limits[lane]) {
+    state.active++;
+    return release;
+  }
+  if (state.waiters.length >= maxWaiters) {
+    throw new Error("Сервис занят. Повторите попытку через несколько секунд.");
+  }
+  return new Promise<() => void>((resolve, reject) => {
+    const waiter: LaneWaiter = {
+      resolve,
+      timer: setTimeout(() => {
+        const index = state.waiters.indexOf(waiter);
+        if (index !== -1) state.waiters.splice(index, 1);
+        reject(new Error("Сервис занят. Повторите попытку через несколько секунд."));
+      }, admissionTimeoutMs),
+    };
+    state.waiters.push(waiter);
+  });
+}
 
 /** An operation owns its connection, so a deadline can close it without killing
  * another request. Admission is bounded: no unbounded pool wait queue.
@@ -22,17 +58,19 @@ export async function withBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) 
   return traceStaff(`db.${lane}`, () => runBoundedDatabase(lane, run));
 }
 async function runBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) => Promise<T>): Promise<T> {
-  const counts = globalThis.__sketoDatabaseLanesV1__ ??= {};
-  if ((counts[lane] ?? 0) >= limits[lane]) {
-    throw new Error("Сервис занят. Повторите попытку через несколько секунд.");
-  }
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
+  const releaseLane = await acquireLane(lane);
   const writing = lane === "accessory-write";
   const acquired = startStaffSpan("db.acquire_begin");
-  const client = postgres(url, { prepare: false, max: 1, connect_timeout: 5, idle_timeout: 5,
-    max_lifetime: 60, connection: { application_name: `sketo-${lane}` } });
-  counts[lane] = (counts[lane] ?? 0) + 1;
+  let client: ReturnType<typeof postgres>;
+  try {
+    client = postgres(url, { prepare: false, max: 1, connect_timeout: 5, idle_timeout: 5,
+      max_lifetime: 60, connection: { application_name: `sketo-${lane}` } });
+  } catch (error) {
+    releaseLane();
+    throw error;
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   let closing: Promise<void> | undefined;
   const close = () => closing ??= client.end({ timeout: 0 });
@@ -57,6 +95,6 @@ async function runBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) => Promi
   } finally {
     acquired("error"); // No-op after successful acquisition.
     if (timer) clearTimeout(timer);
-    try { await traceStaff("db.close", close); } finally { counts[lane] = Math.max(0, (counts[lane] ?? 1) - 1); }
+    try { await traceStaff("db.close", close); } finally { releaseLane(); }
   }
 }
