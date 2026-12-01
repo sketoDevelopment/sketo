@@ -588,6 +588,7 @@ export default function B2BPageClient({
           <Link href="/equipment" className={styles.introLinkSecondary}>
             {copy.introSecondary}
           </Link>
+          <Link href="/account/partner" className={styles.introLinkSecondary}>{language === "en" ? "Partner account / Apply" : language === "kz" ? "Серіктес кабинеті / Өтінім беру" : "Кабинет партнёра / Подать заявку"} ↗</Link>
         </div>
         <p className={styles.introText}>{copy.introText}</p>
       </section>

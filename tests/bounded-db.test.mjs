@@ -23,7 +23,7 @@ function harness() {
   };
   vm.runInNewContext(ts.transpileModule(readFileSync('lib/db/bounded.ts', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021 },
-  }).outputText, { exports, require: name => { assert.ok(name in modules, name); return modules[name]; },
+  }).outputText, { exports, require: name => { if (name === '@/lib/staff-performance') return { traceStaff: (_stage, run) => run(), startStaffSpan: () => () => {} }; assert.ok(name in modules, name); return modules[name]; },
     process: { env: { DATABASE_URL: 'postgres://test.invalid/test' } },
     setTimeout: fn => { const timer = setTimeout(() => { timers.delete(timer); fn(); }, 30); timers.add(timer); return timer; },
     clearTimeout: timer => { timers.delete(timer); clearTimeout(timer); },
@@ -34,8 +34,8 @@ test('read-only transaction sets actual local timeouts and closes its owned conn
   const h = harness();
   assert.equal(await h.withBoundedDatabase('accessory-read', async () => 42), 42);
   assert.deepEqual(h.modes, ['read only']);
-  assert.ok(h.statements.includes("SET LOCAL statement_timeout = '8s'"));
-  assert.ok(h.statements.includes("SET LOCAL lock_timeout = '2s'"));
+  assert.ok(h.statements.some(s => s.includes("set_config('statement_timeout', '8s', true)")));
+  assert.ok(h.statements.some(s => s.includes("set_config('lock_timeout', '2s', true)")));
   assert.equal(h.clients[0].closed, true);
   assert.equal(h.timers.size, 0);
 });

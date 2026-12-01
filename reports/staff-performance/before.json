@@ -1,0 +1,74 @@
+{
+  "phase": "before",
+  "samples": 3,
+  "storage": "stub: no real upload/delete",
+  "auth": "stub: excluded",
+  "scope": "isolated accessory fixture, 4 colours / 6 images / 3 languages",
+  "measurements": {
+    "readEditor": {
+      "medianMs": 2411,
+      "runs": [
+        {
+          "ms": 2434,
+          "queries": 9,
+          "connections": 1
+        },
+        {
+          "ms": 2411,
+          "queries": 9,
+          "connections": 1
+        },
+        {
+          "ms": 2406,
+          "queries": 9,
+          "connections": 1
+        }
+      ]
+    },
+    "saveDescription": {
+      "medianMs": 14021,
+      "runs": [
+        {
+          "ms": 13914,
+          "queries": 46,
+          "connections": 3
+        },
+        {
+          "ms": 14119,
+          "queries": 46,
+          "connections": 3
+        },
+        {
+          "ms": 14021,
+          "queries": 46,
+          "connections": 3
+        }
+      ]
+    },
+    "uploadTwoPhotos": {
+      "medianMs": 25301,
+      "runs": [
+        {
+          "ms": 24916,
+          "queries": 84,
+          "connections": 7
+        },
+        {
+          "ms": 25595,
+          "queries": 86,
+          "connections": 7
+        },
+        {
+          "ms": 25301,
+          "queries": 86,
+          "connections": 7
+        }
+      ]
+    }
+  },
+  "productionReadOnlyMs": [
+    707,
+    729,
+    722
+  ]
+}

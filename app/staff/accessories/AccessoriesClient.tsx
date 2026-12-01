@@ -102,7 +102,7 @@ export default function AccessoriesClient({ products, query, state, listView, st
                 onChange={() => setSelected(current => current.includes(p.id) ? current.filter(id => id !== p.id) : [...current, p.id])} />
               <span className={staff.checkboxIndicator} />
             </label>
-            <div className={staff.thumb}><Image src={p.image || '/image-unavailable.svg'} alt={p.name} fill sizes="96px" unoptimized className={staff.thumbImage} /></div>
+            <div className={staff.thumb}><Image src={p.image || '/image-unavailable.svg'} alt={p.name} fill sizes="96px" unoptimized={Boolean(p.image && !(p.image.startsWith("/") || p.image.startsWith("https://hixvazsvmjcxkytxpucg.supabase.co/storage/v1/object/public/")))} className={staff.thumbImage} /></div>
             <div className={staff.rowBody}>
               <div className={staff.tableHead}>{['Название', 'Обновлено', 'Наличие', 'Публикация'].map((text, index) => <div key={text} className={index === 0 ? staff.tableColMain : staff.tableCol}><span className={staff.rowFieldLabel}>{text}</span></div>)}</div>
               <div className={staff.tableRow}>

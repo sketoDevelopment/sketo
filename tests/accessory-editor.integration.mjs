@@ -17,7 +17,7 @@ function load(path, modules = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(path, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  }).outputText, { exports, require: (key) => { assert.ok(key in modules, key); return modules[key]; }, File, Buffer, crypto });
+  }).outputText, { exports, require: (key) => { if (key === '@/lib/staff-performance') return { traceStaff: (_stage, run) => run(), startStaffSpan: () => () => {} }; assert.ok(key in modules, key); return modules[key]; }, File, Buffer, crypto });
   return exports;
 }
 const schema = load('lib/db/schema.ts', { 'drizzle-orm': orm, 'drizzle-orm/pg-core': pg });

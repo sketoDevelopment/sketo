@@ -21,6 +21,7 @@ function setup(product, options = {}) {
   let previousState = {};
   const cleanupJobs = [];
   let cleanupCalls = 0;
+  const deferred = [];
   let uploaded = 0;
   const invalidatedTags = [];
   const db = {
@@ -65,6 +66,7 @@ function setup(product, options = {}) {
       processMediaCleanup: async () => { cleanupCalls++; return 0; },
     },
     'drizzle-orm': { and: () => null, asc: () => null, eq: () => null, sql: Object.assign(() => null, { join: () => null }) },
+    'next/server': { after: fn => deferred.push(fn) },
     'next/cache': { updateTag: (tag) => invalidatedTags.push(tag), revalidatePath: () => {} },
     'next/navigation': { redirect: (path) => { throw new Error(`redirect:${path}`); } },
     '@/lib/db': { db },
@@ -83,7 +85,7 @@ function setup(product, options = {}) {
   };
   const source = readFileSync('app/staff/edit/[kind]/[slug]/actions.ts', 'utf8');
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }).outputText, {
-    exports, require: (name) => { assert.ok(name in modules, name); return modules[name]; }, Date, File, crypto: { randomUUID }, console: { error: () => {} },
+    exports, require: (name) => { if (name === '@/lib/staff-performance') return { traceStaff: (_stage, run) => run(), startStaffSpan: () => () => {} }; assert.ok(name in modules, name); return modules[name]; }, Date, File, crypto: { randomUUID }, console: { error: () => {} },
   });
   return { run: async (intent, fields = {}) => {
     const data = new FormData();
@@ -99,7 +101,7 @@ function setup(product, options = {}) {
     data.set('kind', 'coffee'); data.set('slug', 'sample'); data.set('version', product.updatedAt.toISOString());
     ids.forEach((id) => data.append('imageIds', id));
     return exports.updateProductMediaOrder(data);
-  }, tables, insertedRows, invalidatedTags, writes, cleanupJobs, cleanupCalls: () => cleanupCalls, uploaded: () => uploaded, snapshots: () => snapshots };
+  }, tables, insertedRows, invalidatedTags, writes, cleanupJobs, flushCleanup: async () => { for(const task of deferred.splice(0)) await task(); }, cleanupCalls: () => cleanupCalls, uploaded: () => uploaded, snapshots: () => snapshots };
 }
 const base = { id: 'test', slug: 'sample', type: 'coffee', isPublished: false, editorialState: 'draft', updatedAt: new Date('2026-09-07T00:00:00Z') };
 
@@ -229,6 +231,8 @@ test('failed Storage upload has durable compensation and attempts cleanup', asyn
   assert.equal((await s.upload(new File([bytes], 'sample.png', { type: 'image/png' }))).status, 'error');
   assert.equal(s.uploaded(), 1);
   assert.equal(s.cleanupJobs.length, 1);
+  assert.equal(s.cleanupCalls(), 0);
+  await s.flushCleanup();
   assert.ok(s.cleanupCalls() >= 1);
   assert.equal(s.writes.length, 0);
 });
@@ -327,6 +331,8 @@ test('audit failure after upload rolls back media and triggers cleanup', async (
   assert.equal(s.writes.length, 0);
   assert.equal(s.snapshots(), 0);
   assert.equal(s.cleanupJobs.length, 1);
+  assert.equal(s.cleanupCalls(), 0, "cleanup does not block response");
+  await s.flushCleanup();
   assert.ok(s.cleanupCalls() > 0);
 });
 

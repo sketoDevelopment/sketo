@@ -1,0 +1,66 @@
+{
+  "source": "public/photo/1.JPG",
+  "description": "Local conversion only; no original modified and no Storage requests. Thumbnail is an illustrative size, not a measured Next Image response.",
+  "runs": {
+    "before": [
+      {
+        "ms": 519,
+        "bytes": 191962,
+        "width": 2333,
+        "height": 3500
+      },
+      {
+        "ms": 477,
+        "bytes": 191962,
+        "width": 2333,
+        "height": 3500
+      },
+      {
+        "ms": 477,
+        "bytes": 191962,
+        "width": 2333,
+        "height": 3500
+      }
+    ],
+    "after": [
+      {
+        "ms": 347,
+        "bytes": 94636,
+        "width": 1600,
+        "height": 2400
+      },
+      {
+        "ms": 347,
+        "bytes": 94636,
+        "width": 1600,
+        "height": 2400
+      },
+      {
+        "ms": 345,
+        "bytes": 94636,
+        "width": 1600,
+        "height": 2400
+      }
+    ],
+    "thumbnail": [
+      {
+        "ms": 44,
+        "bytes": 4246,
+        "width": 160,
+        "height": 240
+      },
+      {
+        "ms": 41,
+        "bytes": 4246,
+        "width": 160,
+        "height": 240
+      },
+      {
+        "ms": 42,
+        "bytes": 4246,
+        "width": 160,
+        "height": 240
+      }
+    ]
+  }
+}

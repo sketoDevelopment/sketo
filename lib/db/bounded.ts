@@ -1,4 +1,5 @@
 import "server-only";
+import { traceStaff, startStaffSpan } from "@/lib/staff-performance";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { sql } from "drizzle-orm";
@@ -18,6 +19,9 @@ const limits: Record<Lane, number> = { "accessory-read": 3, "accessory-write": 2
  * No automatic retry, especially after a potentially committed write.
  */
 export async function withBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) => Promise<T>): Promise<T> {
+  return traceStaff(`db.${lane}`, () => runBoundedDatabase(lane, run));
+}
+async function runBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) => Promise<T>): Promise<T> {
   const counts = globalThis.__sketoDatabaseLanesV1__ ??= {};
   if ((counts[lane] ?? 0) >= limits[lane]) {
     throw new Error("Сервис занят. Повторите попытку через несколько секунд.");
@@ -25,6 +29,7 @@ export async function withBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) 
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   const writing = lane === "accessory-write";
+  const acquired = startStaffSpan("db.acquire_begin");
   const client = postgres(url, { prepare: false, max: 1, connect_timeout: 5, idle_timeout: 5,
     max_lifetime: 60, connection: { application_name: `sketo-${lane}` } });
   counts[lane] = (counts[lane] ?? 0) + 1;
@@ -42,14 +47,16 @@ export async function withBoundedDatabase<T>(lane: Lane, run: (tx: Transaction) 
       }, writing ? 45_000 : 12_000);
     });
     const operation = drizzle(client, { schema }).transaction(async tx => {
-      await tx.execute(sql`SET LOCAL statement_timeout = '8s'`);
-      await tx.execute(sql`SET LOCAL lock_timeout = '2s'`);
-      await tx.execute(sql`SET LOCAL idle_in_transaction_session_timeout = '10s'`);
-      return run(tx);
+      acquired();
+      // Transaction-local settings in one round trip; never leak through the pooler.
+      await traceStaff("db.configure", () => tx.execute(sql`SELECT set_config('statement_timeout', '8s', true),
+        set_config('lock_timeout', '2s', true), set_config('idle_in_transaction_session_timeout', '10s', true)`));
+      return traceStaff("db.work", () => run(tx));
     }, { accessMode: writing ? "read write" : "read only" });
     return await Promise.race([operation, deadline]);
   } finally {
+    acquired("error"); // No-op after successful acquisition.
     if (timer) clearTimeout(timer);
-    try { await close(); } finally { counts[lane] = Math.max(0, (counts[lane] ?? 1) - 1); }
+    try { await traceStaff("db.close", close); } finally { counts[lane] = Math.max(0, (counts[lane] ?? 1) - 1); }
   }
 }

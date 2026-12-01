@@ -9,7 +9,7 @@ function load(path, modules) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(path, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 },
-  }).outputText, { exports, require: (name) => {
+  }).outputText, { exports, require: (name) => { if (name === '@/lib/staff-performance') return { traceStaff: (_stage, run) => run(), startStaffSpan: () => () => {} };
     assert.ok(name in modules, `Missing mock: ${name}`); return modules[name];
   }, console: { error() {} }, Date });
   return exports;

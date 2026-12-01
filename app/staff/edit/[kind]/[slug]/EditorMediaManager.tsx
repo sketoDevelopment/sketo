@@ -3,7 +3,6 @@
 import ActionSpinner from "../../../ActionSpinner";
 import { useStaffFeedback } from "../../../StaffFeedback";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { ProductType } from "@/lib/db/schema";
 import { deleteProductMedia, uploadProductMedia, updateProductMediaOrder } from "./actions";
@@ -33,7 +32,6 @@ export default function EditorMediaManager({
   title,
 }: EditorMediaManagerProps) {
   const singlePhoto = kind === "coffee";
-  const router = useRouter();
   const { version, setVersion } = useEditorVersion();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [queued, setQueued] = useState<Array<{ file: File; url: string }>>([]);
@@ -128,7 +126,6 @@ export default function EditorMediaManager({
       setFailedFiles(failed);
       notify({ status: failed.length ? "error" : "success", message: `Загружено: ${completed}. Не удалось: ${failed.length}.${failed.length ? " Можно повторить только неудачные загрузки." : ""} ${errors.join("; ")}` });
       if (inputRef.current) inputRef.current.value = "";
-      router.refresh();
     });
   }
 
@@ -149,7 +146,6 @@ export default function EditorMediaManager({
 
       if (result.status === "success") {
         if (result.version) setVersion(result.version);
-        router.refresh();
       }
     });
   }
@@ -169,7 +165,6 @@ export default function EditorMediaManager({
         notify(result);
         if (result.status === "success") {
           if (result.version) setVersion(result.version);
-          router.refresh();
         }
       } catch { notify({ status: "error", message: "Нет соединения. Повторите изменение порядка." }); }
     });

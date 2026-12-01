@@ -97,7 +97,7 @@ export default function AccessoryEditorForm({ initial }: { initial: AccessoryEdi
     <section className={editor.layout}><div className={editor.editor}>
     <section className={editor.heroCard}>
       <div className={editor.heroCopy}><span className={editor.kindLabel}>Аксессуары · {accessoryStates[visibleSavedState]}</span><h1 className={editor.pageTitle}>{product.name}</h1><p className={editor.pageMeta}>{product.brand} · {accessoryCategories[product.category] ?? product.category}</p></div>
-      <div className={editor.heroMedia}>{product.images[0] && <Image src={product.images[0].url} alt={product.name} fill unoptimized sizes="(max-width: 900px) 100vw, 24rem" className={editor.heroImage} />}</div>
+      <div className={editor.heroMedia}>{product.images[0] && <Image src={product.images[0].url} alt={product.name} fill unoptimized={!(product.images[0].url.startsWith("/") || product.images[0].url.startsWith("https://hixvazsvmjcxkytxpucg.supabase.co/storage/v1/object/public/"))} sizes="(max-width: 900px) 100vw, 24rem" className={editor.heroImage} />}</div>
     </section>
     <form className={editor.editorForm} onChange={e => { if (!(e.target as Element).closest('[data-accessory-media]')) setDirty(true); }} onClick={e => { if ((e.target as Element).closest('[role="option"]') && !(e.target as Element).closest('[data-accessory-media]')) setDirty(true); }} onSubmit={(event) => {
       event.preventDefault();

@@ -1,4 +1,5 @@
 "use server";
+import { traceStaff } from "@/lib/staff-performance";
 
 import { sql } from "drizzle-orm";
 import sharp from "sharp";
@@ -13,6 +14,10 @@ import { getAccessoryEditor } from "./editor-data";
 
 // Save media independently; unsaved product copy/prices must not be published by an upload.
 export async function saveAccessoryMedia(_previous: SaveResult, form: FormData): Promise<SaveResult> {
+  return traceStaff("accessory.media", () => saveAccessoryMediaImpl(_previous, form));
+}
+
+async function saveAccessoryMediaImpl(_previous: SaveResult, form: FormData): Promise<SaveResult> {
   await requireStaff();
   try {
     const requested = JSON.parse(String(form.get('product') ?? ''));
@@ -27,6 +32,10 @@ export async function saveAccessoryMedia(_previous: SaveResult, form: FormData):
 }
 
 export async function saveAccessory(_previous: SaveResult, form: FormData): Promise<SaveResult> {
+  return traceStaff("accessory.save", () => saveAccessoryImpl(_previous, form));
+}
+
+async function saveAccessoryImpl(_previous: SaveResult, form: FormData): Promise<SaveResult> {
   const actor = await requireStaff();
   let input: ReturnType<typeof parseAccessoryInput>;
   try { input = parseAccessoryInput(String(form.get("product") ?? "")); }
@@ -48,14 +57,17 @@ export async function saveAccessory(_previous: SaveResult, form: FormData): Prom
       const volumeId = String(form.get(`photoVolume:${index}`) ?? '') || null;
       if (volumeId && !input.volumes.some(v => v.id === volumeId)) return { status: 'error', message: 'Выберите объём для фотографии.' };
     }
+    // One preflight per batch; the final transaction still locks and checks the version.
+    if (files.length) {
+      const current = await getAccessoryEditor(input.id);
+      if (!current || current.version !== input.version) return { status: "error", message: "Карточка уже изменена. Скопируйте несохранённый текст и обновите страницу." };
+    }
     for (const [index, file] of files.entries()) {
       const variantId = String(form.get(`photoVariant:${index}`) ?? form.get("photoVariant") ?? "") || null;
       if (variantId && !input.variants.some((v) => v.id === variantId)) return { status: "error", message: "Выберите цвет для фотографии." };
-      const current = await getAccessoryEditor(input.id);
-      if (!current || current.version !== input.version) return { status: "error", message: "Карточка уже изменена. Скопируйте несохранённый текст и обновите страницу." };
       const bytes = Buffer.from(await file.arrayBuffer());
       if (!matchesImageSignature(bytes, file.type)) return { status: "error", message: "Содержимое файла не соответствует изображению." };
-      const buffer = await sharp(bytes, { limitInputPixels: 25_000_000, failOn: "warning" }).rotate().webp({ quality: 85 }).toBuffer();
+      const buffer = await traceStaff("image.encode", () => sharp(bytes, { limitInputPixels: 25_000_000, failOn: "warning" }).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer());
       const imageId = crypto.randomUUID();
       const path = `accessories/${input.id}/${imageId}.webp`;
       const storage = createAdminClient().storage.from("catalog");
@@ -65,7 +77,7 @@ export async function saveAccessory(_previous: SaveResult, form: FormData): Prom
         await db.insert(auditLogs).values({ entityType: "media", entityId: imageId, actorId: actor.id, action: "upload",
           summary: "Загрузка фотографии аксессуара", diff: { catalog: "accessories", productId: input.id, bucket: "catalog", path, uploadStarted: true } });
       });
-      const { error } = await storage.upload(path, buffer, { contentType: "image/webp", upsert: false });
+      const { error } = await traceStaff("storage.upload", () => storage.upload(path, buffer, { contentType: "image/webp", upsert: false }));
       if (error) throw new Error("Не удалось загрузить фото. Попробуйте ещё раз.");
       uploaded.push({ id: imageId, path, variantId, volumeId: String(form.get(`photoVolume:${index}`) ?? '') || null, url: storage.getPublicUrl(path).data.publicUrl });
     }
@@ -100,7 +112,12 @@ export async function saveAccessory(_previous: SaveResult, form: FormData): Prom
         if (!visibleImage && !visibleUpload) throw new Error("Для публикации добавьте видимую фотографию для активного цвета в наличии или общую для всех цветов.");
       }
       for (const [order, v] of input.variants.entries()) {
-        if (oldVariants.some((old) => old.id === v.id)) {
+        const old = oldVariants.find(old => old.id === v.id);
+        if (old) {
+          if (old.sku === v.sku && old.color_code === v.code && old.color_label === v.color && old.color_hex === v.hex
+            && (old.volume_ml == null ? null : Number(old.volume_ml)) === (v.volumeMl == null ? null : Number(v.volumeMl))
+            && Number(old.retail_price) === Number(v.price) && old.currency === v.currency && old.availability === v.availability
+            && old.is_active === v.active && old.sort_order === order) continue;
           await tx.execute(sql`UPDATE accessory_variants SET sku=${v.sku},color_code=${v.code},color_label=${v.color},color_hex=${v.hex},
             volume_ml=${v.volumeMl}::numeric,retail_price=${v.price}::numeric,currency=${v.currency},availability=${v.availability},is_active=${v.active},sort_order=${order}
             WHERE id=${v.id}::uuid AND product_id=${input.id}::uuid`);
@@ -110,6 +127,8 @@ export async function saveAccessory(_previous: SaveResult, form: FormData): Prom
         }
       }
       for (const t of input.translations) {
+        const old = oldTranslations.find(old => old.locale === t.locale);
+        if (old?.name === t.name && old?.description === t.description) continue;
         await tx.execute(sql`INSERT INTO accessory_translations(product_id,locale,name,description) VALUES(${input.id}::uuid,${t.locale}::locale,${t.name},${t.description})
           ON CONFLICT(product_id,locale) DO UPDATE SET name=excluded.name,description=excluded.description`);
       }
@@ -117,6 +136,10 @@ export async function saveAccessory(_previous: SaveResult, form: FormData): Prom
         if (!input.images.some((i) => i.id === old.id)) await tx.execute(sql`DELETE FROM accessory_images WHERE id=${old.id}::uuid AND product_id=${input.id}::uuid`);
       }
       for (const [order, i] of input.images.entries()) {
+        const old = oldImages.find(old => old.id === i.id);
+        const sortOrder = order + (primaryIndex >= 0 ? 1 : 0);
+        if (old?.variant_id === i.variantId && (old?.volume_id ?? null) === (i.volumeId ?? null)
+          && old?.alt === i.alt && old?.is_approved === i.approved && old?.sort_order === sortOrder) continue;
         await tx.execute(sql`UPDATE accessory_images SET variant_id=${i.variantId}::uuid,volume_id=${i.volumeId}::uuid,alt=${i.alt},is_approved=${i.approved},sort_order=${order + (primaryIndex >= 0 ? 1 : 0)} WHERE id=${i.id}::uuid AND product_id=${input.id}::uuid`);
       }
       for (const [index, photo] of uploaded.entries()) await tx.execute(sql`INSERT INTO accessory_images(id,product_id,variant_id,volume_id,url,alt,is_approved,sort_order)

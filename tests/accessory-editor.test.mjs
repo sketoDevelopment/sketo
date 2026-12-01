@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 function load(path, modules = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText,
-    { exports, require: (key) => { assert.ok(key in modules, key); return modules[key]; }, File, Buffer, crypto });
+    { exports, require: (key) => { if (key === '@/lib/staff-performance') return { traceStaff: (_stage, run) => run(), startStaffSpan: () => () => {} }; assert.ok(key in modules, key); return modules[key]; }, File, Buffer, crypto });
   return exports;
 }
 const model = load('app/staff/accessories/editor-model.ts');
@@ -185,7 +185,7 @@ function harness({ unauthorized = false, stale = false, foreignPhoto = false, du
     },
   };
   const actions = load('app/staff/accessories/editor-actions.ts', {
-    'drizzle-orm': { sql }, sharp: { default: () => { if (!uploads) throw new Error('Unexpected upload'); return { rotate: () => ({ webp: () => ({ toBuffer: async () => Buffer.from('webp') }) }) }; } },
+    'drizzle-orm': { sql }, sharp: { default: () => { if (!uploads) throw new Error('Unexpected upload'); return { rotate: () => ({ resize: () => ({ webp: () => ({ toBuffer: async () => Buffer.from('webp') }) }) }) }; } },
     'next/cache': { revalidatePath() {}, updateTag(tag) { assert.equal(tag, 'accessories-catalog'); assert.ok(committed.length, 'invalidate only after commit'); } }, '@/lib/db/bounded': { withBoundedDatabase: (_lane, run) => database.transaction(run) }, '@/lib/db/schema': { auditLogs: {} },
     '@/lib/staff-auth': { requireStaff: async () => { if (unauthorized) throw new Error('Unauthorised'); return { id: productId }; } },
     '@/lib/supabase/admin': { createAdminClient: () => { if (!uploads) throw new Error('Unexpected storage access'); return { storage: { from: () => ({ upload: async path => { storageWrites.push(path); return { error: null }; }, getPublicUrl: path => ({ data: { publicUrl: `https://example.com/${path}` } }) }) } }; } },

@@ -1,5 +1,7 @@
 "use server";
+import { traceStaff } from "@/lib/staff-performance";
 
+import { after } from "next/server";
 import { requireStaff } from "@/lib/staff-auth";
 
 import { Buffer } from "node:buffer";
@@ -287,6 +289,10 @@ export async function retryMediaCleanup(): Promise<EditorActionState> {
 }
 
 export async function uploadProductMedia(formData: FormData): Promise<EditorActionState> {
+  return traceStaff("product.upload", () => uploadProductMediaImpl(formData));
+}
+
+async function uploadProductMediaImpl(formData: FormData): Promise<EditorActionState> {
   await requireStaff();
   const kind = asNonEmptyString(formData.get("kind")) as ProductType;
   const slug = asNonEmptyString(formData.get("slug"));
@@ -300,7 +306,7 @@ export async function uploadProductMedia(formData: FormData): Promise<EditorActi
   let buffer: Buffer = Buffer.from(await file.arrayBuffer());
   if (!matchesImageSignature(buffer, file.type)) return { status: "error", message: "Содержимое файла не соответствует формату изображения." };
   try {
-    buffer = await sharp(buffer, { limitInputPixels: 25_000_000, failOn: "warning" }).rotate().webp({ quality: 85 }).toBuffer();
+    buffer = await traceStaff("image.encode", () => sharp(buffer, { limitInputPixels: 25_000_000, failOn: "warning" }).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer());
   } catch {
     return { status: "error", message: "Изображение повреждено или превышает 25 мегапикселей." };
   }
@@ -317,7 +323,7 @@ export async function uploadProductMedia(formData: FormData): Promise<EditorActi
     // Persist compensation before touching Storage, including ambiguous upload failures.
     const job = await queueMediaCleanup(kind, path);
     cleanupIds.push(job.id);
-    const { error } = await createAdminClient().storage.from(bucket).upload(path, buffer, { contentType: "image/webp", upsert: false });
+    const { error } = await traceStaff("storage.upload", () => createAdminClient().storage.from(bucket).upload(path, buffer, { contentType: "image/webp", upsert: false }));
     if (error) throw error;
     const uploads = [{ path, publicUrl: buildPublicImageUrl(kind, path), mimeType: "image/webp", sizeBytes: buffer.length }];
     await db.transaction(async (tx) => {
@@ -401,7 +407,11 @@ export async function uploadProductMedia(formData: FormData): Promise<EditorActi
     console.error("Image upload failed", error);
     if (error instanceof ProductConflictError) failureMessage = error.message;
   }
-  try { if (cleanupIds.length) await processMediaCleanup(cleanupIds); await processMediaCleanup(); } catch (error) { console.error("Cleanup queued", error); }
+  // Durable jobs are already recorded. Cleanup must not delay the upload response.
+  after(async () => {
+    try { if (cleanupIds.length) await processMediaCleanup(cleanupIds); await processMediaCleanup(); }
+    catch (error) { console.error("Cleanup queued", error); }
+  });
   if (!committed) return { status: "error", message: failureMessage };
   revalidateProduct(kind, slug);
   return { status: "success", message: "Изображение загружено.", version };
@@ -456,10 +466,12 @@ export async function deleteProductMedia(formData: FormData): Promise<EditorActi
     console.error("Image deletion failed", error);
     return { status: "error", message: error instanceof ProductConflictError ? error.message : "Не удалось удалить изображение. Обновите страницу и повторите попытку; последнее изображение удалить нельзя." };
   }
-  let pending = 0;
-  try { if (cleanupId) pending = await processMediaCleanup([cleanupId]); } catch { pending = 1; }
+  const deferredCleanupId = cleanupId;
+  if (deferredCleanupId) after(async () => {
+    try { await processMediaCleanup([deferredCleanupId]); } catch (error) { console.error("Cleanup queued", error); }
+  });
   revalidateProduct(kind, slug);
-  return { status: "success", version, message: pending ? "Изображение убрано из товара. Очистка Storage будет повторена из очереди." : "Изображение удалено." };
+  return { status: "success", version, message: "Изображение убрано из товара. Неиспользуемый файл очищается в фоне." };
 }
 
 async function submitEditorTransaction(
@@ -775,10 +787,14 @@ export async function submitEditorForm(
   _prevState: EditorActionState,
   formData: FormData,
 ): Promise<EditorActionState> {
+  return traceStaff("product.save", () => submitEditorFormImpl(_prevState, formData));
+}
+
+async function submitEditorFormImpl(_prevState: EditorActionState, formData: FormData): Promise<EditorActionState> {
   await requireStaff();
   let result: EditorActionState;
   try {
-    result = await db.transaction((tx) => submitEditorTransaction(formData, tx));
+    result = await traceStaff("db.product_save", () => db.transaction((tx) => submitEditorTransaction(formData, tx)));
   } catch (error) {
     console.error("Staff save failed", error);
     const cause = error as { code?: string; cause?: { code?: string } };

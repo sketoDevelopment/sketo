@@ -63,7 +63,7 @@ export default function AccessoryMediaEditor({ images, variants, volumes = [], q
       {images.map((photo, index) => <article key={photo.id} className={`${editor.mediaItemCard} ${dragging === photo.id ? editor.mediaDragging : ''}`} draggable={!disabled} onDragStart={e => { setDragging(photo.id); e.dataTransfer.setData('text/plain', photo.id); }} onDragEnd={() => setDragging(null)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); move(images.findIndex(p => p.id === dragging), index); setDragging(null); }}>
         <div className={editor.mediaManagerFrame}>
           {!pendingPrimary && photo.id === primaryId && <span className={editor.primaryBadge}>★ Главное фото</span>}
-          <Image src={photo.url} alt={photo.alt || 'Фото товара'} fill unoptimized sizes="240px" className={editor.mediaImage} />
+          <Image src={photo.url} alt={photo.alt || 'Фото товара'} fill unoptimized={!(photo.url.startsWith("/") || photo.url.startsWith("https://hixvazsvmjcxkytxpucg.supabase.co/storage/v1/object/public/"))} sizes="240px" className={editor.mediaImage} />
         </div>
         <div className={editor.mediaItemToolbar}><span className={editor.mediaItemMeta}>{index + 1}</span>
           <button type="button" className={editor.mediaRemoveButton} disabled={!visible({ ...photo, approved: true }) || (photo.id === primaryId && !pendingPrimary)} title={visible({ ...photo, approved: true }) ? 'Сделать главным' : 'Фото недоступного цвета или объёма скрыто на сайте'} aria-label="Сделать главным" onClick={() => { onQueue(queued.map(p => ({ ...p, primary: false }))); onImages([{ ...photo, approved: true }, ...images.filter(p => p.id !== photo.id)]); }}>★</button>

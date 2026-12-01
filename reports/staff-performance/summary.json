@@ -1,0 +1,52 @@
+{
+  "method": "3 sequential samples per operation, median. Run from developer machine against the same Supabase endpoint. Isolated test schema deleted after each run. Public data read only. Auth, Storage HTTP transfer and browser rendering excluded. Not a production page-load benchmark.",
+  "results": [
+    {
+      "operation": "readEditor",
+      "beforeMs": 2411,
+      "afterMs": 2081,
+      "reductionPercent": 14
+    },
+    {
+      "operation": "saveDescription",
+      "beforeMs": 14021,
+      "afterMs": 8840,
+      "reductionPercent": 37
+    },
+    {
+      "operation": "uploadTwoPhotos",
+      "beforeMs": 25301,
+      "afterMs": 16428,
+      "reductionPercent": 35
+    }
+  ],
+  "controlProductionReadOnly": {
+    "beforeMs": [
+      707,
+      729,
+      722
+    ],
+    "afterMs": [
+      686,
+      678,
+      687
+    ]
+  },
+  "sources": [
+    {
+      "path": "app/staff/accessories/editor-actions.ts",
+      "beforeSha256": "551d0435e6c82037a08f228f503fe290f5cca626ba79f2bab408643049705a36",
+      "afterSha256": "0cc8a14dfbc1596f2fc974fcedbb293dfa3004ce88781423f27c09fbcc1b0e52"
+    },
+    {
+      "path": "app/staff/accessories/editor-data.ts",
+      "beforeSha256": "e3b30d9737fd3f6c1f716d7ae3995c2085e394c6b4468ab84d0fb7900e033a72",
+      "afterSha256": "e3b30d9737fd3f6c1f716d7ae3995c2085e394c6b4468ab84d0fb7900e033a72"
+    },
+    {
+      "path": "lib/db/bounded.ts",
+      "beforeSha256": "36c8277afc7e453fbc719e140bfa6b0f437444acb95788d7cd02048acce49594",
+      "afterSha256": "df2aeb6fa6a607821c992f4a74f694691c2e746a0f043863f931e69d58b94f1c"
+    }
+  ]
+}

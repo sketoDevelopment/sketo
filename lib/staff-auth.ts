@@ -1,4 +1,5 @@
 import "server-only";
+import { traceStaff } from "@/lib/staff-performance";
 
 import { cache } from "react";
 import { eq } from "drizzle-orm";
@@ -17,9 +18,9 @@ export type StaffIdentity = {
 };
 
 // Request-local deduplication only. Never persist authorization in the data cache.
-export const getCurrentStaff = cache(async (): Promise<StaffIdentity | null> => {
+export const getCurrentStaff = cache(() => traceStaff("auth.staff", async (): Promise<StaffIdentity | null> => {
   const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const { data: { user }, error } = await traceStaff("auth.session", () => supabase.auth.getUser());
   if (error || !user) return null;
   const member = await withBoundedDatabase("staff-auth", db => db.query.staffMembers.findFirst({ where: eq(staffMembers.userId, user.id) }));
   // "editor" is the existing database value for the personnel role. Legacy viewers
@@ -27,7 +28,7 @@ export const getCurrentStaff = cache(async (): Promise<StaffIdentity | null> => 
   if (!member?.isActive || (member.role !== "admin" && member.role !== "editor")) return null;
   return { id: member.id, userId: user.id, email: member.email, displayName: member.displayName,
     role: member.role === "admin" ? "admin" : "staff" };
-});
+}));
 
 export async function requireStaff() {
   const member = await getCurrentStaff();

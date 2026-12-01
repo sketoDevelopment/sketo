@@ -20,6 +20,7 @@ export default function AccountClient({ profile, email }: { profile: CustomerPro
   return <AccountShell><main className={styles.layout}>
     <aside className={styles.sidebar}><p className={styles.eyebrow}>{t.account}</p><p className={styles.name}>{profile.full_name || t.account}</p>
       <nav className={styles.nav} aria-label={t.account}>{(["orders", "profile"] as const).map(key => <button key={key} type="button" aria-current={section === key ? "page" : undefined} onClick={() => setSection(key)}>{t[key]}</button>)}</nav>
+      <Link className={styles.textLink} href="/account/partner">{language === "en" ? "Partner account" : language === "kz" ? "Серіктес кабинеті" : "Кабинет партнёра"} ↗</Link>
       <form action={exit}><button className={styles.exit} disabled={exiting}>{exiting ? t.pending : t.logout}</button><AccountMessage state={exitState} /></form>
     </aside>
     <div className={styles.content}>
