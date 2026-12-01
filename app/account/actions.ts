@@ -50,6 +50,7 @@ export async function customerLogout(_state: AccountState): Promise<AccountState
 }
 
 export async function saveCustomerProfile(_state: AccountState, form: FormData): Promise<AccountState> {
+  form.set("account_type", "business");
   const profile = parseCustomerProfile(form);
   if (!profile) return failure("invalid");
   try {

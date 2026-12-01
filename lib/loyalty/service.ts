@@ -29,6 +29,7 @@ export async function event(tx:postgres.TransactionSql,userId:string|null,actorI
  VALUES(${userId},${actorId},${kind},${reason},${delta},${reserved},${orderId},${reference},${key},${tx.json(metadata as postgres.JSONValue)})`;
 }
 export async function quoteCart(tx:postgres.TransactionSql,userId:string,selection:Selection[],rate:EquipmentRate|null):Promise<Quote> {
+ if(selection.some(line=>line.kind==='coffee')) throw new LoyaltyError('Кофе не продаётся оптом и не входит в партнёрский заказ. Оформите его отдельно через обычную корзину.');
  const account=await lockAccount(tx,userId);
  if(account.status!=='approved') throw new LoyaltyError('Программа доступна после подтверждения менеджером.');
  const [settings]=await tx`SELECT * FROM public.loyalty_settings WHERE id=true FOR SHARE`;

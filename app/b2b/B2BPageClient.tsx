@@ -5,6 +5,7 @@ import LocalizedText from "@/app/components/LocalizedText";
 import Link from "next/link";
 import AcademyReveal from "../academy/AcademyReveal";
 import Footer from "../components/Footer";
+import { WholesaleNotice } from "../account/AccountInformation";
 import ShopHeaderActions from "../components/ShopHeaderActions";
 import { getContentLanguage } from "../components/language";
 import usePersistentLanguage from "../components/usePersistentLanguage";
@@ -565,7 +566,7 @@ export default function B2BPageClient({
               Sketo.
               <br />
               <LocalizedText text="for Business" /></h1>
-            <p className={styles.lead}>{copy.lead}</p>
+            <p className={styles.lead}>{copy.lead}</p><WholesaleNotice/>
           </div>
 
           <div className={styles.heroMeta}>

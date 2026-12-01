@@ -4,7 +4,7 @@ import { loyaltyDb } from '@/lib/loyalty/database';
 import { customerId, lockAccount, quoteCart, event, LoyaltyError, field, amount, uuid } from '@/lib/loyalty/service';
 import { parseSelections, type ActionState } from '@/lib/loyalty/model';
 import { getEquipmentRate } from '@/lib/halyk-rate';
-function refresh() { revalidatePath('/account/partner'); revalidatePath('/staff/loyalty'); }
+function refresh() { revalidatePath('/account'); revalidatePath('/account/partner'); revalidatePath('/staff/loyalty'); }
 async function safely(run:()=>Promise<ActionState>):Promise<ActionState> {
  try { return await run(); } catch(e) { return {error:e instanceof LoyaltyError?e.message:'Не удалось выполнить операцию. Обновите страницу и проверьте результат перед повтором.'}; }
 }

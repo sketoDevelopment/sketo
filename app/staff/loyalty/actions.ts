@@ -1,15 +1,15 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { requireStaff,requireAdmin } from '@/lib/staff-auth';
+import { requireAdmin } from '@/lib/staff-auth';
 import { loyaltyDb } from '@/lib/loyalty/database';
 import { lockAccount,event,LoyaltyError,field,amount,uuid } from '@/lib/loyalty/service';
 import type { ActionState } from '@/lib/loyalty/model';
 async function run(work:()=>Promise<void>):Promise<ActionState> {
- try { await work(); revalidatePath('/staff/loyalty');revalidatePath('/account/partner');return {success:'Сохранено.'}; }
+ try { await work(); revalidatePath('/staff/loyalty');revalidatePath('/account/partner');revalidatePath('/account');return {success:'Сохранено.'}; }
  catch(e) { return {error:e instanceof LoyaltyError?e.message:'Не удалось сохранить. Обновите страницу и проверьте результат перед повтором.'}; }
 }
 export async function updateEnrollment(_:ActionState,form:FormData) { return run(async()=>{
- const actor=await requireStaff(),id=uuid(field(form,'userId')),status=field(form,'status'),reason=field(form,'reason');
+ const actor=await requireAdmin(),id=uuid(field(form,'userId')),status=field(form,'status'),reason=field(form,'reason');
  if(!['approved','rejected','suspended'].includes(status))throw new LoyaltyError('Некорректный статус.');
  await loyaltyDb(async tx=>{const a=await lockAccount(tx,id);if(a.status===status)return;
  await tx`UPDATE public.loyalty_accounts SET status=${status} WHERE user_id=${id}`;
@@ -18,9 +18,9 @@ export async function updateEnrollment(_:ActionState,form:FormData) { return run
 export async function updateSettings(_:ActionState,form:FormData) { return run(async()=>{
  const actor=await requireAdmin(),earn=Number(form.get('earn')),spend=Number(form.get('spend')),enabled=form.get('enabled')==='on';
  if(!Number.isInteger(earn)||earn<0||earn>100||!Number.isInteger(spend)||spend<1||spend>99)throw new LoyaltyError('Начисление: 0–100%. Списание: 1–99%.');
- const kinds=form.getAll('kinds').map(String);if(!kinds.every(k=>['accessory','coffee','equipment'].includes(k)))throw new LoyaltyError('Некорректный ассортимент.');
+ const kinds=form.getAll('kinds').map(String);if(!kinds.every(k=>['accessory','equipment'].includes(k)))throw new LoyaltyError('Некорректный ассортимент.');
  const excluded=form.getAll('excluded').map(String);
- if(excluded.length>500||!excluded.every(k=>/^(accessory|coffee|equipment):[a-z0-9-]{1,200}$/.test(k)))throw new LoyaltyError('Исключения: accessory:slug, coffee:slug или equipment:slug, по одному на строку.');
+ if(excluded.length>500||!excluded.every(k=>/^(accessory|equipment):[a-z0-9-]{1,200}$/.test(k)))throw new LoyaltyError('Исключения: accessory:slug или equipment:slug, по одному на строку.');
  await loyaltyDb(async tx=>{const [before]=await tx`SELECT * FROM public.loyalty_settings WHERE id=true FOR UPDATE`;
  await tx`UPDATE public.loyalty_settings SET enabled=${enabled},earn_percent=${earn},spend_percent=${spend},eligible_kinds=${tx.array(kinds)},excluded_keys=${tx.array(excluded)} WHERE id=true`;
  await event(tx,null,actor.userId,'settings','Изменение условий программы',0,0,null,null,null,{before,after:{enabled,earn,spend,kinds,excluded}});});
@@ -50,7 +50,7 @@ export async function adjustBalance(_:ActionState,form:FormData) { return run(as
  });
  }); }
 export async function processOrder(_:ActionState,form:FormData) { return run(async()=>{
- const actor=await requireStaff(),id=uuid(field(form,'orderId')),decision=field(form,'decision'),note=field(form,'note');
+ const actor=await requireAdmin(),id=uuid(field(form,'orderId')),decision=field(form,'decision'),note=field(form,'note');
  if(!['confirmed','rejected','refunded'].includes(decision))throw new LoyaltyError('Некорректное действие.');
  if(decision==='refunded'&&actor.role!=='admin')throw new LoyaltyError('Возврат доступен администратору.');
  await loyaltyDb(async tx=>{

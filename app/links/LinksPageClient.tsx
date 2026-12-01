@@ -1,14 +1,14 @@
 "use client";
 
 import Image from 'next/image';
-import LanguageSwitch from '../components/LanguageSwitch';
+import ShopHeaderActions from '../components/ShopHeaderActions';
 import usePersistentLanguage from '../components/usePersistentLanguage';
 import type { Language } from '../components/language';
 import styles from './links.module.css';
 
 const places = [
   { id: 'astana', name: { ru: 'Астана', kz: 'Астана', en: 'Astana' }, address: { ru: 'ул. Мухтара Ауэзова, 2', kz: 'Мұхтар Әуезов көшесі, 2', en: '2 Mukhtar Auezov St.' }, hours: '08:00–22:00', map: 'https://maps.app.goo.gl/cFffiJuC9Q692hYv6', phone: '77473835398' },
-  { id: 'almaty', name: { ru: 'Алматы', kz: 'Алматы', en: 'Almaty' }, address: { ru: 'ул. Бекхожина, 6', kz: 'Бекхожин көшесі, 6', en: '6 Bekhozhin St.' }, hours: '09:00–21:00', map: 'https://maps.app.goo.gl/JPp5vNd29ZqJdGwo8', phone: '77072782028' },
+  { id: 'almaty', name: { ru: 'Алматы', kz: 'Алматы', en: 'Almaty' }, address: { ru: 'ул. Бекхожина, 6', kz: 'Бекхожин көшесі, 6', en: '6 Bekhozhin St.' }, hours: '08:00–22:00', map: 'https://maps.app.goo.gl/JPp5vNd29ZqJdGwo8', phone: '77072782028' },
 ];
 
 function Arrow() {
@@ -23,7 +23,7 @@ export default function LinksPageClient({ initialLanguage }: { initialLanguage: 
     <div className={styles.sheet}>
       <header className={styles.header}>
         <span className={styles.logo}><Image src="/logo.PNG" alt="Sketo" width={220} height={88} /></span>
-        <LanguageSwitch value={language} onChange={setLanguage} />
+        <ShopHeaderActions value={language} onChange={setLanguage} />
       </header>
       <div className={styles.photo}>
         <Image src="/photo/links/bg.webp" alt="" fill preload sizes="(max-width: 640px) 100vw, 640px" />

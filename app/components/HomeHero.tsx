@@ -13,7 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HeroNavigation from "./HeroNavigation";
 import ShopHeaderActions from "./ShopHeaderActions";
 import LanguageSwitch from "./LanguageSwitch";
-import CartButton from "../cart/CartButton";
+import AccountCartActions from "./AccountCartActions";
 import { getContentLanguage, type Language } from "./language";
 import styles from "../page.module.css";
 
@@ -193,7 +193,7 @@ export default function HomeHero({
       <header ref={topBarRef} className={styles.floatingTopBar}>
         <LanguageSwitch value={language} onChange={onLanguageChange} />
       </header>
-      <div ref={cartWrapRef} className={styles.floatingCart}><CartButton /></div>
+      <div ref={cartWrapRef} className={styles.floatingCart}><AccountCartActions /></div>
 
       <div ref={logoWrapRef} className={styles.floatingLogoWrap}>
         <span className={styles.logo}>sketo.</span>

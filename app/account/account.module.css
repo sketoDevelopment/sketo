@@ -105,3 +105,35 @@ button.exit { border: 0; background: none; cursor: pointer; }
   .watermark { font-size: 280px; bottom: -3rem; left: -3rem; }
   .footer { flex-direction: column; align-items: flex-start; font-size: 10px; padding: 1rem 1.25rem 2rem; }
 }
+
+/* Shared heading and content rows keep both columns aligned for long names. */
+.page { background: linear-gradient(rgba(45,49,52,.045) 1px, transparent 1px), linear-gradient(90deg,rgba(45,49,52,.045) 1px, transparent 1px), #f2f0eb; background-size: 4rem 4rem; }
+.viewport::before { content: "S"; position: absolute; top: clamp(12rem,22vh,18rem); left: 42%; z-index: -1; font: 800 min(44vw,42rem)/.72 var(--font-commissioner-display); color: rgba(206,22,22,.045); pointer-events: none; }
+.layout { grid-template-rows: auto 1fr; row-gap: 2.5rem; align-content: start; }
+.identity { grid-column: 1; grid-row: 1; position: relative; }
+.identity .eyebrow { position: absolute; bottom: 100%; left: 0; }
+.sectionTitle { grid-column: 2; grid-row: 1; align-self: start; margin: 0; font: 800 clamp(1.8rem,2.5vw,2.5rem)/1.1 var(--font-commissioner-display); letter-spacing: -.045em; }
+.sidebar { grid-column: 1; grid-row: 2; }
+.content { grid-column: 2; grid-row: 2; padding-top: 0; }
+.nav, .content > section > .form { margin-top: 0; }
+@media(max-width:720px) {
+ .layout { grid-template-rows: auto auto auto auto; row-gap: 1.5rem; }
+ .identity { grid-row: 1; }
+ .sidebar { grid-row: 2; }
+ .sectionTitle { grid-column: 1; grid-row: 3; font-size: 30px; }
+ .content { grid-column: 1; grid-row: 4; }
+ .exit { position: static; margin: 1rem 0 0; }
+}
+
+.check { display: flex; align-items: flex-start; gap: .8rem; font: 12px/1.5 var(--font-basis-mono); }
+.check input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #ce1616; }
+
+.page input:focus-visible, .page textarea:focus-visible, .page select:focus-visible { outline: 1px solid #777873; outline-offset: 2px; border-color: #777873; box-shadow: none; }
+
+.information { max-width: 50rem; line-height: 1.7; }
+.wholesaleNotice { padding: 1rem 0; margin: 0 0 1.5rem; border-bottom: 1px solid #2d313430; font: 14px/1.6 var(--font-body); color: #666967; max-width: 65ch; }
+.information ol { list-style: none; margin: 1.5rem 0; padding: 0; }
+.information li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid #2d313430; }
+.stepNumber { font: 12px/1.5 var(--font-basis-mono); color: #777873; padding-top: .3rem; }
+.information h2 { font: 600 1.2rem/1.4 var(--font-body); margin-bottom: .6rem; }
+.information a { text-decoration: underline; text-underline-offset: 4px; }

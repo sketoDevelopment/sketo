@@ -71,3 +71,9 @@
 }
 @media (max-height: 650px) and (min-width: 641px) { .header { padding-block: 1rem; } .summary { padding-block: 1rem; } .note { margin-block: .6rem; } .continue { margin-top: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .dialog[open]::backdrop { animation: none; } }
+
+.accountCartActions { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+.accountTrigger { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; color: var(--cart-trigger-color, #2d3134); }
+.accountTrigger:hover { color: #ce1616; }
+.accountTrigger:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media(max-width:480px) { .headerActions { gap: .65rem; } .accountCartActions { gap: .5rem; } }

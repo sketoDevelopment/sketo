@@ -120,7 +120,8 @@ export default function CartProvider({ children }: { children: React.ReactNode }
         <footer className={styles.summary}>
           {lines.length > 0 && <>
             <div className={styles.total} aria-live="polite"><span>{totals.needsQuote ? t.knownTotal : t.total}</span><strong>{formatEquipmentPrice(totals.subtotal, totals.priceFrom, language)}</strong></div>
-            <Link className={styles.textLink} href="/account/partner/order" onClick={close}>{language === "en" ? "Partner order with bonuses" : language === "kz" ? "Серіктестің бонустық тапсырысы" : "Заказ партнёра с бонусами"} ↗</Link>
+            {lines.some(line => line.kind !== "coffee") && <Link className={styles.textLink} href="/account/partner/order" onClick={close}>{language === "en" ? "Partner order with bonuses" : language === "kz" ? "Серіктестің бонустық тапсырысы" : "Заказ партнёра с бонусами"} ↗</Link>}
+            {lines.some(line => line.kind === "coffee") && lines.some(line => line.kind !== "coffee") && <p className={styles.note}>{language === "en" ? "Partner orders include equipment and accessories only. Coffee is ordered separately at retail." : language === "kz" ? "Серіктестік тапсырысқа тек жабдықтар мен аксессуарлар кіреді. Кофе бөлек, бөлшек саудада рәсімделеді." : "В партнёрский заказ входят только оборудование и аксессуары. Кофе оформляется отдельно в розницу."}</p>}
             <p className={styles.note}>{totals.needsQuote && `${t.quoteNote} `}{t.note}</p>
             {choosingCity ? <>
               <div className={styles.cityTabs} role="group" aria-label={chooseCityLabel}>

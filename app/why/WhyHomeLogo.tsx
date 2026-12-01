@@ -1,7 +1,7 @@
 "use client";
 
 import usePersistentLanguage from "../components/usePersistentLanguage";
-import CartButton from "../cart/CartButton";
+import AccountCartActions from "../components/AccountCartActions";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useSyncExternalStore } from "react";
@@ -30,7 +30,7 @@ export default function WhyHomeLogo() {
       <Link href="/" className={styles.homeLogo} aria-label={language === "kz" ? "Sketo басты беті" : "Sketo home"}>
         sketo.
       </Link>
-      <div className={styles.cartTrigger}><CartButton /></div>
+      <div className={styles.cartTrigger}><AccountCartActions /></div>
     </>,
     portalTarget,
   );
