@@ -1,6 +1,18 @@
 "use client";
 import usePersistentLanguage from '@/app/components/usePersistentLanguage';
 const translations: Record<string, { en: string; kz: string }> = {
+ "На согласовании с менеджером": {en:"Being discussed with the manager",kz:"Менеджермен келісілуде"},
+ "Отправьте заявку и согласуйте цены, оплату и использование бонусов с менеджером в WhatsApp. Возвращаться на сайт для подтверждения не нужно.": {en:"Submit your request and agree prices, payment and bonus use with your manager on WhatsApp. No further confirmation on the website is needed.",kz:"Өтінім жіберіп, бағаны, төлемді және бонус қолдануды менеджермен WhatsApp-та келісіңіз. Сайтта қайта растау қажет емес."},
+ "Ожидает вашего согласования": {en:"Awaiting your approval",kz:"Сіздің келісіміңізді күтуде"},
+ "Цена уточняется": {en:"Price to be confirmed",kz:"Баға нақтылануда"},
+ "Известная часть суммы:": {en:"Priced items:",kz:"Бағасы белгілі тауарлар:"},
+ "После согласования": {en:"After agreement",kz:"Келісілгеннен кейін"},
+ "Подтвердить изменения и заказ": {en:"Accept changes and confirm order",kz:"Өзгерістер мен тапсырысты растау"},
+ "Использовать бонусы, ₸": {en:"Use bonuses, ₸",kz:"Бонустарды пайдалану, ₸"},
+ "Можно использовать до": {en:"You can use up to",kz:"Пайдалануға болатын шек"},
+ "Подтверждая заказ, вы соглашаетесь с обновлёнными ценами и составом. Выбранные бонусы будут списаны.": {en:"By confirming you accept the updated items and prices. Your selected bonuses will be deducted.",kz:"Растау арқылы жаңартылған құрам мен бағаларға келісесіз. Таңдалған бонустар шегеріледі."},
+
+  "Бонусы временно недоступны. Вы можете отправить заказ без списания бонусов.": { en: "Bonuses are temporarily unavailable. You can submit an order without using bonuses.", kz: "Бонустар уақытша қолжетімсіз. Бонустарды қолданбай тапсырыс жібере аласыз." },
   "Бонусная программа Sketo": {
     "en": "Sketo bonus programme",
     "kz": "Sketo бонустық бағдарламасы"

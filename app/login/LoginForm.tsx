@@ -18,7 +18,7 @@ export default function LoginForm() {
       <input name="password" type="password" autoComplete="current-password" maxLength={256}
         placeholder="••••••••••••" required />
     </label>
-    {state.message && <p className={styles.loginError} role="alert">{state.message}</p>}
+    <div className={styles.loginFeedback}>{state.message && <p className={styles.loginError} role="alert">{state.message}</p>}</div>
     <Link href="/login/forgot-password" className={styles.passwordLink}>Забыли пароль?</Link>
     <button className={styles.loginSubmit} disabled={pending}>
       <span>{pending ? "Проверяем доступ…" : "Войти в workspace"}</span>

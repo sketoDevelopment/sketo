@@ -54,6 +54,9 @@ button.exit { border: 0; background: none; cursor: pointer; }
 .help > span { color: #777873; }
 .notice { min-height: 1.5em; margin-top: 1rem; font-size: 14px; color: #666967; }
 .notice:empty { min-height: 0; margin: 0; }
+.authFeedback { height: 3.5rem; margin-top: -1rem; overflow-y: auto; }
+.authFeedback .notice { margin: 0; font-size: 12px; line-height: 1.4; }
+.authFeedback .notice[role="alert"] { color: #a20f0f; }
 .watermark { position: absolute; z-index: -1; left: -4rem; bottom: -6rem; color: #ce1616; opacity: .025; font: 900 440px/1 var(--font-commissioner-display); pointer-events: none; }
 .footer { position: relative; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; margin-top: auto; padding: 1.25rem 4%; border-top: 1px solid #2d313424; font: 10px/1.5 var(--font-basis-mono); color: #777873; }
 .intro { max-width: 42rem; margin: 1.5rem 0 2rem; line-height: 1.6; color: #777873; }
@@ -132,6 +135,7 @@ button.exit { border: 0; background: none; cursor: pointer; }
 
 .information { max-width: 50rem; line-height: 1.7; }
 .wholesaleNotice { padding: 1rem 0; margin: 0 0 1.5rem; border-bottom: 1px solid #2d313430; font: 14px/1.6 var(--font-body); color: #666967; max-width: 65ch; }
+.information .wholesaleNotice { border-bottom: 0; margin-bottom: 0; }
 .information ol { list-style: none; margin: 1.5rem 0; padding: 0; }
 .information li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid #2d313430; }
 .stepNumber { font: 12px/1.5 var(--font-basis-mono); color: #777873; padding-top: .3rem; }

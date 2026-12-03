@@ -20,7 +20,7 @@ export async function customerLogin(_state: AccountState, form: FormData): Promi
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error || !data.user) return failure("denied");
   } catch { return failure(); }
-  redirect("/account");
+  redirect(form.get("next") === "checkout" ? "/account/partner/order" : "/account");
 }
 
 export async function customerRegister(_state: AccountState, form: FormData): Promise<AccountState> {

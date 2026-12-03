@@ -12,9 +12,7 @@ import { cartCopy } from "./copy";
 import type { Language } from "../components/language";
 import styles from "./cart.module.css";
 import { formatEquipmentPrice } from "@/lib/equipment-price";
-import { buildWhatsAppCartUrl } from "./whatsapp";
-import useOrderCity from "./useOrderCity";
-import { orderCities } from "./cities";
+import CheckoutActions from './CheckoutActions';
 
 const CartContext = createContext<(() => void) | null>(null);
 export function useOpenCart() {
@@ -52,11 +50,8 @@ export default function CartProvider({ children }: { children: React.ReactNode }
   const [language] = usePersistentLanguage();
   const t = cartCopy[language];
   const pathname = usePathname();
-  const orderCity = useOrderCity();
-  const [choosingCity, setChoosingCity] = useState(false);
-  const [cityConfirmed, setCityConfirmed] = useState(false);
-  const cityButton = useRef<HTMLButtonElement>(null);
-  const chooseCityLabel = language === "en" ? "Choose a city" : language === "kz" ? "Қаланы таңдау" : "Выбрать город";
+  const [access, setAccess] = useState('loading');
+  const [accessAttempt, setAccessAttempt] = useState(0);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const isOpen = openPath === pathname;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -106,10 +101,15 @@ export default function CartProvider({ children }: { children: React.ReactNode }
   useEffect(() => () => releaseDialog.current?.(), []);
 
   useEffect(() => {
-    if (choosingCity) cityButton.current?.focus();
-  }, [choosingCity]);
+    const controller = new AbortController();
+    fetch('/api/cart-access', { cache: 'no-store', signal: controller.signal })
+      .then(async response => { if (!response.ok) throw new Error(); return response.json(); })
+      .then(data => { if (!controller.signal.aborted) setAccess(data.status); })
+      .catch(() => { if (!controller.signal.aborted) setAccess('error'); });
+    return () => controller.abort();
+  }, [pathname, accessAttempt]);
 
-  return <CartContext.Provider value={() => { setChoosingCity(false); setCityConfirmed(false); setOpenPath(pathname); orderCity.initialize(); }}>
+  return <CartContext.Provider value={() => { setOpenPath(pathname); }}>
     {children}
     <dialog ref={dialog} className={styles.dialog} data-state={isOpen ? "open" : "closing"} aria-labelledby="cart-title" onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className={styles.panel}>
@@ -120,17 +120,9 @@ export default function CartProvider({ children }: { children: React.ReactNode }
         <footer className={styles.summary}>
           {lines.length > 0 && <>
             <div className={styles.total} aria-live="polite"><span>{totals.needsQuote ? t.knownTotal : t.total}</span><strong>{formatEquipmentPrice(totals.subtotal, totals.priceFrom, language)}</strong></div>
-            {lines.some(line => line.kind !== "coffee") && <Link className={styles.textLink} href="/account/partner/order" onClick={close}>{language === "en" ? "Partner order with bonuses" : language === "kz" ? "Серіктестің бонустық тапсырысы" : "Заказ партнёра с бонусами"} ↗</Link>}
-            {lines.some(line => line.kind === "coffee") && lines.some(line => line.kind !== "coffee") && <p className={styles.note}>{language === "en" ? "Partner orders include equipment and accessories only. Coffee is ordered separately at retail." : language === "kz" ? "Серіктестік тапсырысқа тек жабдықтар мен аксессуарлар кіреді. Кофе бөлек, бөлшек саудада рәсімделеді." : "В партнёрский заказ входят только оборудование и аксессуары. Кофе оформляется отдельно в розницу."}</p>}
-            <p className={styles.note}>{totals.needsQuote && `${t.quoteNote} `}{t.note}</p>
-            {choosingCity ? <>
-              <div className={styles.cityTabs} role="group" aria-label={chooseCityLabel}>
-                {(["astana", "almaty"] as const).map(city => <button ref={city === "astana" ? cityButton : undefined} key={city} type="button" aria-pressed={cityConfirmed && orderCity.city === city} onClick={() => { orderCity.select(city); setCityConfirmed(true); }}>{orderCities[city].name[language]}</button>)}
-              </div>
-              {cityConfirmed
-                ? <a href={buildWhatsAppCartUrl(lines, language, orderCity.city)} className={styles.primary} target="_blank" rel="noopener noreferrer">{t.checkout}</a>
-                : <button type="button" className={styles.primary} disabled>{t.checkout}</button>}
-            </> : <button type="button" className={styles.primary} onClick={() => setChoosingCity(true)}>{chooseCityLabel}</button>}
+            {access !== 'approved' && <p className={styles.note}>{totals.needsQuote && `${t.quoteNote} `}{t.note}</p>}
+            <CheckoutActions key={`${isOpen}-${access}`} status={access} lines={lines} language={language} close={close} retry={() => { setAccess('loading'); setAccessAttempt(n => n + 1); }}/>
+
           </>}
         </footer>
       </div>

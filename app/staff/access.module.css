@@ -754,13 +754,15 @@
 }
 
 .loginError {
-  margin: -0.5rem 0 0;
+  margin: 0;
   color: #a20f0f;
   font-family: var(--font-basis-mono);
   font-size: 10px;
   line-height: 1.5;
   text-transform: uppercase;
 }
+
+.loginFeedback { height: 3.5rem; margin-top: -1rem; overflow-y: auto; }
 
 .loginSubmit {
   position: relative;

@@ -14,7 +14,7 @@ export function AccountMessage({ state }: { state: AccountState }) {
   return <p className={styles.notice} role={state.status === "error" ? "alert" : "status"}>{copy[state.message as keyof typeof copy] || copy.service}</p>;
 }
 const actions = { login: customerLogin, register: customerRegister, forgot: customerForgotPassword, reset: customerResetPassword };
-export default function AuthForm({ mode, invalid = false }: { mode: keyof typeof actions; invalid?: boolean }) {
+export default function AuthForm({ mode, invalid = false, checkout = false }: { mode: keyof typeof actions; invalid?: boolean; checkout?: boolean }) {
   const [language] = usePersistentLanguage();
   const t = accountCopy[language];
   const [state, action, pending] = useActionState(actions[mode], initialAccountState);
@@ -27,11 +27,11 @@ export default function AuthForm({ mode, invalid = false }: { mode: keyof typeof
       <div className={loginStyles.loginPanelHeader}><p className={loginStyles.loginIndex}>{mode} / 01</p><h2 id="account-auth-heading">{t[mode]}</h2></div>
     {invalid && !success && <AccountMessage state={{ status: "error", message: "invalidLink" }} />}
     {success ? <AccountMessage state={state} /> : !(mode === "reset" && invalid) && <form action={action} className={loginStyles.loginForm}>
-      {mode !== "reset" && <label className={loginStyles.loginField}><span className={loginStyles.loginFieldHeader}>{t.email}</span><input name="email" type="email" autoComplete="username" maxLength={254} required /></label>}
+      <input type="hidden" name="next" value={checkout ? "checkout" : ""}/>{mode !== "reset" && <label className={loginStyles.loginField}><span className={loginStyles.loginFieldHeader}>{t.email}</span><input name="email" type="email" autoComplete="username" maxLength={254} required /></label>}
       {mode !== "forgot" && <label className={loginStyles.loginField}><span className={loginStyles.loginFieldHeader}>{t.password}</span><input name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "login" ? undefined : 12} maxLength={256} required />{mode !== "login" && <small>{t.passwordHint}</small>}</label>}
       {(mode === "register" || mode === "reset") && <label className={loginStyles.loginField}><span className={loginStyles.loginFieldHeader}>{t.confirmation}</span><input name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={256} required /></label>}
       {mode === "register" && <label className={styles.check}><input name="consent" type="checkbox" required /><Link href="/info/privacy" target="_blank" rel="noopener noreferrer">{t.consent}</Link></label>}
-      <AccountMessage state={state} /><button className={loginStyles.loginSubmit} disabled={pending || success}>{pending ? t.pending : mode === "forgot" ? t.send : mode === "reset" ? t.save : t[mode]}</button>
+      <div className={styles.authFeedback}><AccountMessage state={state} /></div><button className={loginStyles.loginSubmit} disabled={pending || success}>{pending ? t.pending : mode === "forgot" ? t.send : mode === "reset" ? t.save : t[mode]}</button>
     </form>}
     <nav className={styles.authLinks}>
       {mode !== "login" && <Link href="/account/login">{t.login} ↗</Link>}
