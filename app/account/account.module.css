@@ -141,3 +141,5 @@ button.exit { border: 0; background: none; cursor: pointer; }
 .stepNumber { font: 12px/1.5 var(--font-basis-mono); color: #777873; padding-top: .3rem; }
 .information h2 { font: 600 1.2rem/1.4 var(--font-body); margin-bottom: .6rem; }
 .information a { text-decoration: underline; text-underline-offset: 4px; }
+
+.page .nav button:focus-visible { outline: none; background: #2d31340d; }

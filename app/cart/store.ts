@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { addLine, cartKey, decodeCart, setQuantity, type CartLine, type CartProduct } from "./model";
+import { addLine, subtractSubmittedLines, cartKey, decodeCart, setQuantity, type CartLine, type CartProduct } from "./model";
 import useEquipmentRate from "../components/useEquipmentRate";
 import { equipmentKztPrice } from "@/lib/equipment-price";
 
@@ -38,4 +38,9 @@ export function useCartLines() {
   // Reprice restored equipment too: a saved KZT amount must never outlive its exchange rate.
   return stored.map(line => line.kind === "equipment"
     ? { ...line, unitPrice: equipmentKztPrice(line.equipmentPriceEur, rate) } : line);
+}
+
+// Remove only the quantities actually submitted; preserve additions made while sending.
+export function consumeSubmittedCart(submitted: CartLine[]) {
+ write(subtractSubmittedLines(snapshot(), submitted));
 }

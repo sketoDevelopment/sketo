@@ -70,3 +70,12 @@ export function decodeCart(raw: string | null): CartLine[] {
     });
   } catch { return []; }
 }
+
+// Preserve new items and additional quantities added while the request was in flight.
+export function subtractSubmittedLines(current: CartLine[], submitted: CartLine[]): CartLine[] {
+ const quantities = new Map(submitted.map(line => [cartKey(line), line.quantity]));
+ return current.flatMap(line => {
+  const quantity = line.quantity - (quantities.get(cartKey(line)) ?? 0);
+  return quantity > 0 ? [{ ...line, quantity }] : [];
+ });
+}

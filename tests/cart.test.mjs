@@ -58,3 +58,15 @@ test('restoring storage accepts valid rows and rejects corrupt or unsafe rows', 
   }
   assert.equal(decodeCart(encode([line, line])).length, 1);
 });
+
+test('successful submission consumes only submitted items and quantities', () => {
+ const submitted=[{...product,quantity:2}];
+ assert.equal(exports.subtractSubmittedLines(submitted,submitted).length,0);
+ const current=[{...product,quantity:3},{...product,variantId:'white',quantity:1}];
+ const remaining=exports.subtractSubmittedLines(current,submitted);
+ assert.equal(remaining.length,2);
+ assert.equal(remaining[0].quantity,1);
+ assert.equal(remaining[1].variantId,'white');
+ assert.equal(current[0].quantity,3);
+ assert.equal(exports.subtractSubmittedLines([],submitted).length,0);
+});

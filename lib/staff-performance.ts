@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 type Stage = 'accessory.save' | 'accessory.media' | 'product.save' | 'product.upload'
   | 'auth.staff' | 'auth.session' | 'db.accessory-read' | 'db.accessory-write' | 'db.staff-auth'
   | 'db.acquire_begin' | 'db.configure' | 'db.work' | 'db.close' | 'db.product_save'
+  | 'db.loyalty'
   | 'image.encode' | 'storage.upload';
 type Outcome = 'ok' | 'error' | 'result_error';
 const context = new AsyncLocalStorage<{ trace: string }>();

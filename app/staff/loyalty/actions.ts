@@ -71,10 +71,17 @@ export async function processOrder(_:ActionState,form:FormData) { return run(asy
  if(decision==='refunded'?o.status!=='confirmed':!['pending','awaiting_customer'].includes(o.status))throw new LoyaltyError('Заявка уже обработана. Обновите страницу.');
 
  if(decision==='confirmed'&&a.status!=='approved')throw new LoyaltyError('Участие клиента не подтверждено или приостановлено.');
- const bonus=Number(o.bonus),delta=decision==='confirmed'?-bonus:decision==='refunded'?bonus:0,reserve=decision==='refunded'?0:-bonus;
+ const bonus=Number(o.bonus);
+ let earned=0;
+ if(decision==='refunded') {
+  const [award]=await tx`SELECT coalesce(sum(amount),0)::text AS total FROM public.loyalty_events WHERE order_id=${id} AND kind='purchase'`;
+  earned=Number(award.total);
+ }
+ const delta=decision==='confirmed'?-bonus:decision==='refunded'?bonus-earned:0,reserve=decision==='refunded'?0:-bonus;
+ if(Number(a.balance)+delta<Number(a.reserved)+reserve)throw new LoyaltyError('Начисленные за покупку бонусы уже использованы или зарезервированы. Сначала урегулируйте баланс и резерв, затем повторите возврат.');
  await tx`UPDATE public.loyalty_accounts SET balance=balance+${delta},reserved=reserved+${reserve} WHERE user_id=${owner.user_id}`;
  await tx`UPDATE public.loyalty_orders SET status=${decision},manager_note=${note},updated_at=now() WHERE id=${id}`;
- await event(tx,owner.user_id,actor.userId,decision,note,delta,reserve,id);
+ await event(tx,owner.user_id,actor.userId,decision,note,delta,reserve,id,null,null,{returnedBonus:decision==='refunded'?bonus:0,reversedAward:earned});
  });
  }); }
 

@@ -120,3 +120,6 @@
 .page .secondaryDecision form fieldset { grid-template-columns: minmax(0,1fr); }
 .secondaryDecision button[type=submit] { background: transparent; color: #2d3134; }
 .page form fieldset > p { grid-column: 1 / -1; margin: 0; }
+
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+.pagination a { text-underline-offset: .25em; }

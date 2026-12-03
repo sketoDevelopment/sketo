@@ -28,7 +28,15 @@ export async function event(tx:postgres.TransactionSql,userId:string|null,actorI
  await tx`INSERT INTO public.loyalty_events(user_id,actor_id,kind,reason,amount,reserved_delta,order_id,reference,request_key,metadata)
  VALUES(${userId},${actorId},${kind},${reason},${delta},${reserved},${orderId},${reference},${key},${tx.json(metadata as postgres.JSONValue)})`;
 }
-export async function quoteCart(tx:postgres.TransactionSql,userId:string,selection:Selection[],rate:EquipmentRate|null):Promise<Quote> {
+export async function loadCartProducts(tx:postgres.TransactionSql, selection:Selection[]) {
+ const accessories=selection.filter(line=>line.kind==='accessory').map(line=>line.slug);
+ const products=selection.filter(line=>line.kind!=='accessory').map(line=>line.slug);
+ const accessoryRows=accessories.length?await tx`SELECT p.slug,p.name,p.volume_options,v.id,v.sku,v.color_label,v.retail_price::text,v.currency FROM public.accessory_products p JOIN public.accessory_variants v ON v.product_id=p.id WHERE p.slug=ANY(${tx.array(accessories)}) AND p.editorial_state='published' AND v.is_active AND v.availability='in_stock'`:[];
+ const productRows=products.length?await tx`SELECT p.*,t.name AS translated_name,t.size AS translated_size FROM public.products p LEFT JOIN public.product_translations t ON t.product_id=p.id AND t.locale='ru' WHERE p.slug=ANY(${tx.array(products)}) AND p.editorial_state='published' AND p.status IN ('in_stock','preorder')`:[];
+ return {accessories:new Map(accessoryRows.map(p=>[`${p.slug}:${p.id}`,p])),products:new Map(productRows.map(p=>[`${p.type}:${p.slug}`,p]))};
+}
+export async function quoteCart(tx:postgres.TransactionSql,userId:string,selection:Selection[],rate:EquipmentRate|null, loaded?:Awaited<ReturnType<typeof loadCartProducts>>):Promise<Quote> {
+ const catalog=loaded ?? await loadCartProducts(tx,selection);
  const account=await lockAccount(tx,userId);
  if(account.status!=='approved') throw new LoyaltyError('Программа доступна после подтверждения менеджером.');
  const [settings]=await tx`SELECT * FROM public.loyalty_settings WHERE id=true FOR SHARE`;
@@ -38,8 +46,7 @@ export async function quoteCart(tx:postgres.TransactionSql,userId:string,selecti
   let price:number|null=null, name='', detail='',sku='', requiresQuote=false;
   if(line.kind==='accessory') {
    if(!line.variantId) throw new LoyaltyError('Выберите цвет аксессуара.');
-   const [p]=await tx`SELECT p.name,p.volume_options,v.id,v.sku,v.color_label,v.retail_price::text,v.currency FROM public.accessory_products p JOIN public.accessory_variants v ON v.product_id=p.id
-    WHERE p.slug=${line.slug} AND p.editorial_state='published' AND v.id::text=${line.variantId} AND v.is_active AND v.availability='in_stock'`;
+   const p=catalog.accessories.get(`${line.slug}:${line.variantId}`);
    if(!p) throw new LoyaltyError(`Позиция ${line.slug} недоступна. Обновите корзину.`);
    const volumes=p.volume_options as {id:string;price:string;currency:string;value:string;unit:string;skuByVariant?:Record<string,string>}[];
    const volume=volumes.find(v=>v.id===line.volumeId);
@@ -49,7 +56,7 @@ export async function quoteCart(tx:postgres.TransactionSql,userId:string,selecti
    name=p.name; detail=[p.color_label,volume?`${volume.value} ${volume.unit}`:''].filter(Boolean).join(', ');
    sku=volume?.skuByVariant?.[line.variantId] ?? p.sku;
   } else {
-   const [p]=await tx`SELECT p.*,t.name AS translated_name,t.size AS translated_size FROM public.products p LEFT JOIN public.product_translations t ON t.product_id=p.id AND t.locale='ru' WHERE p.slug=${line.slug} AND p.type=${line.kind} AND p.editorial_state='published' AND p.status IN ('in_stock','preorder')`;
+   const p=catalog.products.get(`${line.kind}:${line.slug}`);
    if(!p) throw new LoyaltyError(`Позиция ${line.slug} недоступна.`);
    price=line.kind==='equipment'?equipmentKztPrice(p.equipment_price_eur,rate):parseKztPrice(p.price_display??'');
    name=p.translated_name || p.name || p.slug;

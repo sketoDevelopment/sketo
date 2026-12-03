@@ -2,20 +2,19 @@ import Link from 'next/link';
 import { WholesaleNotice } from '../AccountInformation';
 import PartnerText, { PartnerDate, PartnerCity } from './PartnerText';
 import { randomUUID } from 'node:crypto';
-import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
 import { loyaltyDb } from '@/lib/loyalty/database';
 import { money,itemPrice,needsPricing,statusLabel,type QuoteItem } from '@/lib/loyalty/model';
 import ActionForm from './ActionForm';
 import { applyForProgram,cancelPartnerOrder } from './actions';
 import styles from './partner.module.css';
-export default async function PartnerContent() {
- const client=await createClient(); const {data:{user}}=await client.auth.getUser(); if(!user) redirect('/account/login');
+export default async function PartnerContent({ userId }: { userId: string }) {
  const data=await loyaltyDb(async tx=>{
-  const [account]=await tx`SELECT * FROM public.loyalty_accounts WHERE user_id=${user.id}`;
-  const [settings]=await tx`SELECT enabled,spend_percent,earn_percent FROM public.loyalty_settings WHERE id=true`;
-  const orders=await tx`SELECT * FROM public.loyalty_orders WHERE user_id=${user.id} ORDER BY created_at DESC LIMIT 100`;
-  const history=await tx`SELECT kind,amount,reserved_delta,reason,created_at FROM public.loyalty_events WHERE user_id=${user.id} ORDER BY created_at DESC LIMIT 100`;
+  const [[account], [settings], orders, history] = await Promise.all([
+    tx`SELECT * FROM public.loyalty_accounts WHERE user_id=${userId}`,
+    tx`SELECT enabled,spend_percent,earn_percent FROM public.loyalty_settings WHERE id=true`,
+    tx`SELECT * FROM public.loyalty_orders WHERE user_id=${userId} ORDER BY created_at DESC LIMIT 100`,
+    tx`SELECT kind,amount,reserved_delta,reason,created_at FROM public.loyalty_events WHERE user_id=${userId} ORDER BY created_at DESC LIMIT 100`,
+  ]);
   return {account,settings,orders,history};
  });
  const {account,settings,orders,history}=data;

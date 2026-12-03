@@ -1,7 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { loyaltyDb } from '@/lib/loyalty/database';
-import { customerId, lockAccount, quoteCart, event, LoyaltyError, field, amount, uuid } from '@/lib/loyalty/service';
+import { customerId, loadCartProducts, lockAccount, quoteCart, event, LoyaltyError, field, amount, uuid } from '@/lib/loyalty/service';
 import { needsPricing, maximumSpend, type QuoteItem, parseSelections, type ActionState } from '@/lib/loyalty/model';
 import { getEquipmentRate } from '@/lib/halyk-rate';
 function refresh() { revalidatePath('/account'); revalidatePath('/account/partner'); revalidatePath('/staff/loyalty'); }
@@ -32,12 +32,13 @@ export async function submitPartnerOrder(_:ActionState,form:FormData) { return s
  const spend=0; // Bonus spending is agreed and entered by the administrator later.
  const rate=selection.some(x=>x.kind==='equipment')?await getEquipmentRate():null;
  const orderId=await loyaltyDb(async tx=>{
+  const catalog=await loadCartProducts(tx,selection);
   await lockAccount(tx,id);
   const [existing]=await tx`SELECT id FROM public.loyalty_orders WHERE user_id=${id} AND request_key=${key}`;
   if(existing) return existing.id as string;
-  const quote=await quoteCart(tx,id,selection,rate);
+  const quote=await quoteCart(tx,id,selection,rate,catalog);
   if(spend>quote.maximum) throw new LoyaltyError('Недостаточно доступных бонусов или превышен лимит. Рассчитайте заказ заново.');
-  const [profile]=await tx`SELECT p.full_name,p.phone,a.company_name,a.bin FROM public.customer_profiles p JOIN public.loyalty_accounts a ON a.user_id=p.user_id WHERE p.user_id=${id}`;
+  const [profile]=await tx`SELECT p.full_name,p.phone,p.company_name,p.bin FROM public.customer_profiles p JOIN public.loyalty_accounts a ON a.user_id=p.user_id WHERE p.user_id=${id}`;
   if(!profile?.full_name || !profile.phone) throw new LoyaltyError('Заполните контактные данные в профиле.');
   const [order]=await tx`INSERT INTO public.loyalty_orders(user_id,request_key,city,contact,items,subtotal,eligible_total,spend_percent,bonus,note)
    VALUES(${id},${key},${city},${tx.json(profile)},${tx.json(quote.items)},${quote.subtotal},${quote.eligibleTotal},${quote.percent},${spend},${note}) RETURNING id`;

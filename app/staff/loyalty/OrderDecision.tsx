@@ -10,7 +10,7 @@ export default function OrderDecision({ id, revision, status, bonus }: {
  const confirmed = status === 'confirmed';
  const content = <div className={styles.orderDecision}>
   <h4>{confirmed ? 'Возврат бонусов' : 'Решение по заявке'}</h4>
-  <p className={styles.note}>{confirmed ? 'Возврат восстановит списанные по этому заказу бонусы. Возврат денег согласуйте отдельно.' : 'Примите заявку, чтобы начать работу с клиентом. Цены, оплату и доставку согласуйте в WhatsApp. Принятие заявки не начисляет бонусы и не означает получение оплаты.'}</p>
+  <p className={styles.note}>{confirmed ? 'Возврат восстановит списанные бонусы и отменит начисление за оплату этого заказа. Если начисленные бонусы уже потрачены, сначала потребуется урегулировать баланс. Возврат денег согласуйте отдельно.' : 'Примите заявку, чтобы начать работу с клиентом. Цены, оплату и доставку согласуйте в WhatsApp. Принятие заявки не начисляет бонусы и не означает получение оплаты.'}</p>
   <ActionForm action={processOrder} label="Сохранить решение">
    <input name="orderId" type="hidden" value={id}/><input name="revision" type="hidden" value={revision}/>
    <LoyaltySelect name="decision" label="Решение по заказу" defaultValue={confirmed ? 'refunded' : 'confirmed'} options={confirmed ? [{value:'refunded',label:'Полный возврат бонусов'}] : [{value:'confirmed',label:bonus > 0 ? 'Подтвердить и списать бонусы' : 'Принять заявку'},{value:'rejected',label:'Отклонить и освободить резерв'}]}/>
