@@ -39,7 +39,7 @@ export function CartItems({ lines, language, onNavigate }: { lines: CartLine[]; 
             <span aria-live="polite" aria-atomic="true">{line.quantity}</span>
             <button type="button" disabled={line.quantity >= MAX_QUANTITY} aria-label={`${t.plus}: ${text.name}`} onClick={() => changeQuantity(key, line.quantity + 1)}>+</button>
           </div>
-          <strong className={styles.price}>{line.unitPrice === null ? t.quote : formatEquipmentPrice(line.unitPrice * line.quantity, Boolean(line.priceFrom), language)}</strong>
+          <strong className={styles.price}>{line.originalUnitPrice != null && <del style={{fontSize:".75em",fontWeight:400,color:"#777",marginRight:".7em"}}>{formatEquipmentPrice(line.originalUnitPrice * line.quantity, Boolean(line.priceFrom), language)}</del>}{line.unitPrice === null ? t.quote : formatEquipmentPrice(line.unitPrice * line.quantity, Boolean(line.priceFrom), language)}</strong>
         </div>
       </div>
     </li>;

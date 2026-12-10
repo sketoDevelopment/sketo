@@ -1,5 +1,6 @@
 "use client";
 
+import SalePrice from "../../components/discounts/SalePrice";
 import type { EquipmentCatalogCardItem } from "./equipment-db";
 import Link from "next/link";
 import Image from "../../components/CatalogImage";
@@ -11,7 +12,7 @@ import {
 } from "./equipment-data";
 import styles from "./equipment.module.css";
 import useEquipmentRate from "../../components/useEquipmentRate";
-import { equipmentKztPrice, formatEquipmentPrice } from "@/lib/equipment-price";
+import { equipmentKztPrice } from "@/lib/equipment-price";
 
 type EquipmentCatalogCardProps = {
   item: EquipmentCatalogCardItem;
@@ -71,7 +72,7 @@ export default function EquipmentCatalogCard({
             <p className={styles.metaLabel}>
               {language === "kz" ? "Баға" : language === "en" ? "Price" : "Цена"}
             </p>
-            <p className={styles.price}>{formatEquipmentPrice(price, Boolean(item.equipmentPriceFrom), language)}</p>
+            <p className={styles.price}>{<SalePrice productKey={`equipment:${item.slug}`} base={price} from={Boolean(item.equipmentPriceFrom)} language={language}/>}</p>
           </div>
         </div>
       </article>

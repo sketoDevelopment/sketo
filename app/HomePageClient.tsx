@@ -14,18 +14,24 @@ import type { ReactNode } from "react";
 type HomePageClientProps = {
   initialLanguage: "ru" | "en" | "kz";
   productShelves?: ReactNode;
+  saleBannerEnabled?: boolean;
+  saleBanner?: ReactNode;
+  campaignBanner?: ReactNode;
 };
 
 export default function HomePageClient({
   initialLanguage,
   productShelves,
+  saleBannerEnabled = true,
+  saleBanner,
+  campaignBanner,
 }: HomePageClientProps) {
   const [language, setLanguage] = usePersistentLanguage(initialLanguage);
   const currentLanguage = getContentLanguage(language);
 
   return (
     <main className={styles.page}>
-      <HomeHero language={language} onLanguageChange={setLanguage} />
+      <HomeHero saleBannerEnabled={saleBannerEnabled} language={language} onLanguageChange={setLanguage} />
 
       <section id="quote-section" className={styles.quoteSection}>
         <div className={styles.quoteContent}>
@@ -37,9 +43,12 @@ export default function HomePageClient({
         </div>
       </section>
 
+      {campaignBanner}
+
       <AboutSketo language={currentLanguage} />
 
       <SplitCatalogPromo language={currentLanguage} />
+      {saleBannerEnabled && saleBanner}
       {productShelves}
       <MatchaFeature language={currentLanguage} />
       <SeasonalMenu language={currentLanguage} />

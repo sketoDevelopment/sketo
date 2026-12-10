@@ -19,7 +19,7 @@ export default function StaffNavigation({ name, email, role }: StaffNavigationPr
       : []),
     { href: "/staff", label: "Каталог", active: pathname === "/staff" || pathname.startsWith("/staff/edit/") || pathname.startsWith("/staff/accessories/edit/") },
     ...(role === "admin"
-      ? [{ href: "/staff/users", label: "Пользователи", active: pathname.startsWith("/staff/users") }]
+      ? [{ href: "/staff/discounts", label: "Скидки", active: pathname.startsWith("/staff/discounts") }, { href: "/staff/users", label: "Пользователи", active: pathname.startsWith("/staff/users") }]
       : []),
     { href: "/staff/security", label: "Пароль", active: pathname === "/staff/security" },
   ];

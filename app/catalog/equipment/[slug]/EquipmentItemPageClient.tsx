@@ -16,6 +16,7 @@ import ProductOrderButton from "../../../components/ProductOrderButton";
 import { localizeProduct } from "../../../cart/model";
 import styles from "./equipment-item.module.css";
 import useEquipmentRate from "../../../components/useEquipmentRate";
+import SalePrice from "../../../components/discounts/SalePrice";
 import { equipmentKztPrice, formatEquipmentPrice } from "@/lib/equipment-price";
 
 type EquipmentItemPageClientProps = {
@@ -148,7 +149,7 @@ export default function EquipmentItemPageClient({
                 {currentLanguage === "kz" ? "Баға / Мәртебе" : currentLanguage === "en" ? "Price / Status" : "Цена / Наличие"}
               </p>
               <div className={styles.priceLine} aria-live="polite">
-                <p className={styles.productPrice}>{price}</p>
+                <p className={styles.productPrice}><SalePrice productKey={`equipment:${item.slug}`} base={unitPrice} from={Boolean(item.equipmentPriceFrom)} language={currentLanguage}/></p>
                 <p className={styles.priceMeta}>{content.status}</p>
               </div>
               <ProductOrderButton kind="equipment" language={currentLanguage} name={item.name}

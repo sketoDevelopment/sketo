@@ -21,12 +21,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 type HomeHeroProps = {
   language: Language;
+  saleBannerEnabled?: boolean;
   onLanguageChange: (language: Language) => void;
 };
 
 export default function HomeHero({
   language,
   onLanguageChange,
+  saleBannerEnabled = false,
 }: HomeHeroProps) {
   const contentLanguage = getContentLanguage(language);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -56,16 +58,27 @@ export default function HomeHero({
     const mm = gsap.matchMedia();
 
     mm.add("(min-width: 641px)", () => {
-      const quoteSection = document.getElementById("quote-section");
-      const targets = [topBarRef.current, cartWrapRef.current].filter(Boolean);
-      if (quoteSection) {
-        ScrollTrigger.create({
-          trigger: quoteSection,
-          start: "top top+=72",
-          end: "bottom top+=72",
-          toggleClass: { targets, className: styles.floatingTopBarLight },
-        });
-      }
+      const updateContrast = () => {
+        const coversHeader = (id: string) => {
+          const rect = document.getElementById(id)?.getBoundingClientRect();
+          return Boolean(rect && rect.top <= 72 && rect.bottom > 72);
+        };
+        const featured = document.getElementById("featured-product")?.dataset.headerTone === "light" && coversHeader("featured-product");
+        const light = featured || coversHeader("quote-section");
+        topBarRef.current?.classList.toggle(styles.floatingTopBarLight, light);
+        cartWrapRef.current?.classList.toggle(styles.floatingTopBarLight, light);
+        logoWrapRef.current?.classList.toggle(styles.floatingLogoLight, Boolean(featured));
+      };
+      ScrollTrigger.create({start: 0, end: "max", onUpdate: updateContrast, onRefresh: updateContrast});
+      const observer = new MutationObserver(updateContrast);
+      observer.observe(document.body, {childList: true, subtree: true});
+      updateContrast();
+      return () => {
+        observer.disconnect();
+        topBarRef.current?.classList.remove(styles.floatingTopBarLight);
+        cartWrapRef.current?.classList.remove(styles.floatingTopBarLight);
+        logoWrapRef.current?.classList.remove(styles.floatingLogoLight);
+      };
     });
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -186,7 +199,7 @@ export default function HomeHero({
     return () => {
       mm.revert();
     };
-  }, [isDesktop]);
+  }, [isDesktop, saleBannerEnabled]);
 
   const overlay = (
     <>

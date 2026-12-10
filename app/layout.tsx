@@ -3,6 +3,8 @@ import { Commissioner } from "next/font/google";
 import { getInitialLanguage } from "./components/getInitialLanguage";
 import LanguageProvider from "./components/LanguageProvider";
 import SmoothScroll from "./components/SmoothScroll";
+import DiscountProvider from "./components/discounts/DiscountProvider";
+import { getDiscountMap } from "@/lib/discounts/server";
 import CartProvider from "./cart/CartProvider";
 import "react-loading-skeleton/dist/skeleton.css";
 import "./globals.css";
@@ -27,13 +29,13 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const initialLanguage = await getInitialLanguage();
+  const [initialLanguage, discounts] = await Promise.all([getInitialLanguage(), getDiscountMap().catch(() => null)]);
 
   return (
     <html lang={initialLanguage === "kz" ? "kk" : initialLanguage} className={commissioner.variable}>
       <body>
         <LanguageProvider language={initialLanguage}>
-          <CartProvider><SmoothScroll>{children}</SmoothScroll></CartProvider>
+          <DiscountProvider initial={discounts}><CartProvider><SmoothScroll>{children}</SmoothScroll></CartProvider></DiscountProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -95,7 +95,7 @@ export default function CheckoutForm() {
             return <li key={cartKey(line)} className={styles.product}>
               <Link className={styles.image} href={line.href} tabIndex={-1} aria-hidden="true"><Image src={line.image || "/image-unavailable.svg"} alt="" width={110} height={120} unoptimized /></Link>
               <div className={styles.productCopy}><Link href={line.href}>{content.name}</Link><p>{[content.detail, `${line.quantity} ${t.quantity}`].filter(Boolean).join(" · ")}</p></div>
-              <strong>{line.unitPrice === null ? cartText.quote : formatEquipmentPrice(line.unitPrice * line.quantity, Boolean(line.priceFrom), language)}</strong>
+              <strong>{line.originalUnitPrice != null && <del style={{fontSize:".75em",fontWeight:400,color:"#777",marginRight:".7em"}}>{formatEquipmentPrice(line.originalUnitPrice * line.quantity, Boolean(line.priceFrom), language)}</del>}{line.unitPrice === null ? cartText.quote : formatEquipmentPrice(line.unitPrice * line.quantity, Boolean(line.priceFrom), language)}</strong>
             </li>;
           })}</ul>
           <dl className={styles.breakdown}>

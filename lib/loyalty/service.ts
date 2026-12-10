@@ -1,4 +1,6 @@
 import 'server-only';
+import { readRules } from '@/lib/discounts/server';
+import { discountPercent, discountedPrice } from '@/lib/discounts/model';
 import { createHash } from 'node:crypto';
 import type postgres from 'postgres';
 import { createClient } from '@/lib/supabase/server';
@@ -31,9 +33,10 @@ export async function event(tx:postgres.TransactionSql,userId:string|null,actorI
 export async function loadCartProducts(tx:postgres.TransactionSql, selection:Selection[]) {
  const accessories=selection.filter(line=>line.kind==='accessory').map(line=>line.slug);
  const products=selection.filter(line=>line.kind!=='accessory').map(line=>line.slug);
- const accessoryRows=accessories.length?await tx`SELECT p.slug,p.name,p.volume_options,v.id,v.sku,v.color_label,v.retail_price::text,v.currency FROM public.accessory_products p JOIN public.accessory_variants v ON v.product_id=p.id WHERE p.slug=ANY(${tx.array(accessories)}) AND p.editorial_state='published' AND v.is_active AND v.availability='in_stock'`:[];
+ const accessoryRows=accessories.length?await tx`SELECT p.slug,p.name,p.category,p.volume_options,v.id,v.sku,v.color_label,v.retail_price::text,v.currency FROM public.accessory_products p JOIN public.accessory_variants v ON v.product_id=p.id WHERE p.slug=ANY(${tx.array(accessories)}) AND p.editorial_state='published' AND v.is_active AND v.availability='in_stock'`:[];
  const productRows=products.length?await tx`SELECT p.*,t.name AS translated_name,t.size AS translated_size FROM public.products p LEFT JOIN public.product_translations t ON t.product_id=p.id AND t.locale='ru' WHERE p.slug=ANY(${tx.array(products)}) AND p.editorial_state='published' AND p.status IN ('in_stock','preorder')`:[];
- return {accessories:new Map(accessoryRows.map(p=>[`${p.slug}:${p.id}`,p])),products:new Map(productRows.map(p=>[`${p.type}:${p.slug}`,p]))};
+ const discounts = await readRules(tx);
+ return {discounts,accessories:new Map(accessoryRows.map(p=>[`${p.slug}:${p.id}`,p])),products:new Map(productRows.map(p=>[`${p.type}:${p.slug}`,p]))};
 }
 export async function quoteCart(tx:postgres.TransactionSql,userId:string,selection:Selection[],rate:EquipmentRate|null, loaded?:Awaited<ReturnType<typeof loadCartProducts>>):Promise<Quote> {
  const catalog=loaded ?? await loadCartProducts(tx,selection);
@@ -63,6 +66,9 @@ export async function quoteCart(tx:postgres.TransactionSql,userId:string,selecti
    detail=line.kind==='coffee' ? (p.translated_size || '') : '';
    requiresQuote=line.kind==='equipment' && Boolean(p.equipment_price_from);
   }
+  const product = line.kind === 'accessory' ? catalog.accessories.get(`${line.slug}:${line.variantId}`)! : catalog.products.get(`${line.kind}:${line.slug}`)!;
+  const categories = line.kind === 'coffee' ? (product.filters ?? []).map((filter:string) => `coffee:${filter}`) : [`${line.kind}:${line.kind === 'accessory' ? product.category : product.equipment_type}`];
+  price = discountedPrice(price, discountPercent({key:`${line.kind}:${line.slug}`,kind:line.kind,name,categories}, catalog.discounts));
   requiresQuote = requiresQuote || price===null || price<=0;
   items.push({...line,name,detail,sku,price:requiresQuote?0:price!,needsQuote:requiresQuote,eligible:line.kind!=='coffee' && Boolean(settings.enabled) && settings.eligible_kinds.includes(line.kind) && !settings.excluded_keys.includes(`${line.kind}:${line.slug}`)});
  }

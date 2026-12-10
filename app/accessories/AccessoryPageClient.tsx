@@ -11,6 +11,7 @@ import EquipmentMediaGallery from "../catalog/equipment/[slug]/EquipmentMediaGal
 import AccessoryWorkflow from "./AccessoryWorkflow";
 import type { Recommendations } from "./recommendations";
 import { accessoryContent, accessorySku, accessoryVolumes, attributeRows, categoryLabel, label, priceLabel, variantImages, volumeLabel, type Accessory } from "./model";
+import SalePrice from "../components/discounts/SalePrice";
 import styles from "../catalog/equipment/[slug]/equipment-item.module.css";
 import local from "./accessories.module.css";
 
@@ -68,7 +69,7 @@ export default function AccessoryPageClient({ item, recommendations, initialLang
             ? label(language, "Цена / Объём / Наличие", "Price / Volume / Status", "Баға / Көлем / Мәртебе")
             : label(language, "Цена / Наличие", "Price / Status", "Баға / Мәртебе")}</p>
           <div className={local.priceLine} aria-live="polite">
-            <p className={local.productPrice}>{price}</p>
+            <p className={local.productPrice}><SalePrice productKey={`accessory:${item.slug}`} base={pricedOption.currency === "KZT" ? toMinorUnits(pricedOption.price) : null} language={language} fallback={price}/></p>
             {selectedVolume && <p className={local.priceMeta}>{volumeLabel(selectedVolume, language)}</p>}
             <p className={local.priceMeta}>{availability}</p>
           </div>

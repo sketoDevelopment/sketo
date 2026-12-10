@@ -1,3 +1,5 @@
+import SalePrice from "../components/discounts/SalePrice";
+import { parseKztPrice } from "../cart/model";
 import type { CoffeeCatalogCardItem } from "./catalog-db";
 import Image from "../components/CatalogImage";
 import Link from "next/link";
@@ -44,7 +46,7 @@ export default function CatalogCard({ item, language, onNavigate }: CatalogCardP
 
           <div className={styles.metaBlock}>
             <p className={styles.metaLabel}>{language === "kz" ? "Баға" : language === "en" ? "Price" : "Цена"}</p>
-            <p className={styles.price}>{item.price}</p>
+            <p className={styles.price}>{<SalePrice productKey={`coffee:${item.slug}`} base={parseKztPrice(item.price)} language={language} fallback={item.price}/>}</p>
           </div>
 
           <div className={styles.metaBlock}>

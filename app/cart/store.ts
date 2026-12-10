@@ -4,6 +4,9 @@ import { addLine, subtractSubmittedLines, cartKey, decodeCart, setQuantity, type
 import useEquipmentRate from "../components/useEquipmentRate";
 import { equipmentKztPrice } from "@/lib/equipment-price";
 
+import { useDiscounts, useDiscountsAvailable } from "../components/discounts/DiscountProvider";
+import { discountedPrice } from "@/lib/discounts/model";
+
 const STORAGE_KEY = "sketo-cart-v1";
 const EMPTY: CartLine[] = [];
 let lines: CartLine[] = EMPTY;
@@ -35,9 +38,14 @@ export const removeFromCart = (key: string) => write(snapshot().filter(item => c
 export function useCartLines() {
   const stored = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
   const rate = useEquipmentRate(stored.some(line => line.kind === "equipment"));
-  // Reprice restored equipment too: a saved KZT amount must never outlive its exchange rate.
-  return stored.map(line => line.kind === "equipment"
-    ? { ...line, unitPrice: equipmentKztPrice(line.equipmentPriceEur, rate) } : line);
+  const discounts = useDiscounts();
+  const available = useDiscountsAvailable();
+  // Storage holds base prices only; apply the current promotion once on every read.
+  return stored.map(line => {
+    const base = line.kind === "equipment" ? equipmentKztPrice(line.equipmentPriceEur, rate) : line.unitPrice;
+    const unitPrice = available ? discountedPrice(base, discounts[`${line.kind}:${line.slug}`] ?? 0) : null;
+    return { ...line, unitPrice, originalUnitPrice: unitPrice !== base ? base : undefined };
+  });
 }
 
 // Remove only the quantities actually submitted; preserve additions made while sending.

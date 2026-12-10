@@ -171,3 +171,10 @@ export function attributeRows(item: Accessory, language: Language) {
       value: typeof value === "boolean" ? (value ? label(language, "Да", "Yes", "Иә") : label(language, "Нет", "No", "Жоқ")) : String(value) }];
   });
 }
+
+export function accessoryBasePrice(item: Accessory): { base: number | null; from: boolean } {
+  const options = item.volumes?.length ? item.volumes : item.variants;
+  if (!options.length || options.some(v => v.price === null || v.currency !== 'KZT' || !Number.isFinite(Number(v.price)))) return {base:null,from:false};
+  const prices = options.map(v => Math.round(Number(v.price) * 100));
+  return {base:Math.min(...prices),from:Math.min(...prices) !== Math.max(...prices)};
+}

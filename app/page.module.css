@@ -684,3 +684,6 @@
     font-size: 1.9rem;
   }
 }
+
+/* Contrast only while the fixed logo overlaps the red promotion. */
+.floatingLogoLight .logo { color: #f2f0eb; }

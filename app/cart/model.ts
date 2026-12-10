@@ -1,6 +1,7 @@
 import type { Language } from "../components/language";
 
 export type CartProduct = {
+  originalUnitPrice?: number | null;
   kind: "coffee" | "accessory" | "equipment";
   slug: string;
   sku?: string;

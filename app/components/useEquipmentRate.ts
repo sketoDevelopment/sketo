@@ -6,6 +6,7 @@ import { isUsableRate, type EquipmentRate } from "@/lib/equipment-price";
 let rate: EquipmentRate | null = null;
 let pending: Promise<void> | null = null;
 let lastAttempt = 0;
+let settled = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 const listeners = new Set<() => void>();
 function emit() { listeners.forEach(listener => listener()); }
@@ -21,7 +22,7 @@ function refresh() {
       const next = isUsableRate(body.rate) ? body.rate : null;
       if (JSON.stringify(rate) !== JSON.stringify(next)) { rate = next; emit(); }
     } catch { /* Retain a still-valid quote during a temporary connection failure. */ }
-    finally { pending = null; }
+    finally { pending = null; settled = true; emit(); }
   })();
 }
 function subscribe(listener: () => void) {
@@ -41,4 +42,10 @@ const serverSnapshot = () => null;
 const disabledSubscribe = () => () => {};
 export default function useEquipmentRate(enabled = true) {
   return useSyncExternalStore(enabled ? subscribe : disabledSubscribe, enabled ? snapshot : serverSnapshot, serverSnapshot);
+}
+
+const statusSnapshot = () => rate ? 'ready' as const : settled ? 'unavailable' as const : 'loading' as const;
+const statusServerSnapshot = () => 'loading' as const;
+export function useEquipmentRateStatus(enabled = true) {
+  return useSyncExternalStore(enabled ? subscribe : disabledSubscribe, statusSnapshot, statusServerSnapshot);
 }

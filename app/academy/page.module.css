@@ -477,12 +477,13 @@
   margin-top: 3.5rem;
 }
 
-.interiorPhotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
-.interiorPhoto { position: relative; min-width: 0; aspect-ratio: 2 / 3; overflow: hidden; }
+.interiorPhotos { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 10px; }
+.interiorPhoto { position: relative; min-width: 0; aspect-ratio: 3 / 2; overflow: hidden;     justify-self: center;
+  width: 90%;}
 .interiorImage { object-fit: cover; transition: transform 350ms ease; }
 
 @media (hover: hover) {
-  .interiorPhoto:hover .interiorImage { transform: scale(1.045); }
+  .interiorPhoto:hover .interiorImage { transform: scale(1.01); }
 }
 
 @media (prefers-reduced-motion: reduce) {

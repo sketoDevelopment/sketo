@@ -1,0 +1,4 @@
+.price { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.35em .65em; }
+.price del { color:#777; font-size:.75em; font-weight:400; }
+.price > span { color:#d41414; }
+.price small { font-size:.65em; line-height:1.5; background:#d41414; color:white; padding:.05em .45em; border-radius:3px; white-space:nowrap; }

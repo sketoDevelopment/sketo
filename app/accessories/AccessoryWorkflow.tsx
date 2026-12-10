@@ -1,5 +1,8 @@
 "use client";
 
+import SalePrice from "../components/discounts/SalePrice";
+import { parseKztPrice } from "../cart/model";
+import { accessoryBasePrice } from "./model";
 import { useId, useState } from "react";
 import Link from "next/link";
 import Image from "../components/CatalogImage";
@@ -60,7 +63,7 @@ export default function AccessoryWorkflow({ recommendations, language }: { recom
           const price = isCoffee ? recommendation.coffee.price : catalogPrice(recommendation.item, language);
           return <Link key={`${recommendation.kind}:${slug}`} href={`/${isCoffee ? "catalog" : "accessories"}/${encodeURIComponent(slug)}`} className={local.workflowProduct}>
             <div className={local.workflowImage}><Image src={image || "/image-unavailable.svg"} alt="" fill sizes="96px" unoptimized /></div>
-            <div><h3>{name}</h3><p>{label(language, ...recommendation.reason)}</p><span className={local.workflowPrice}>{price}</span></div>
+            <div><h3>{name}</h3><p>{label(language, ...recommendation.reason)}</p><span className={local.workflowPrice}>{<SalePrice productKey={`${isCoffee ? "coffee" : "accessory"}:${slug}`} {...(isCoffee ? {base:parseKztPrice(price)} : accessoryBasePrice(recommendation.item))} language={language} fallback={price}/>}</span></div>
             <span className={local.workflowArrow} aria-hidden="true">↗</span>
           </Link>;
         })}

@@ -12,6 +12,7 @@ import {
 import LotEditorial from "./LotEditorial";
 import LotMedia from "./LotMedia";
 import ProductOrderButton from "../../components/ProductOrderButton";
+import SalePrice from "../../components/discounts/SalePrice";
 import { localizeProduct, parseKztPrice } from "../../cart/model";
 import styles from "./lot.module.css";
 import AccessoryWorkflow from "../../accessories/AccessoryWorkflow";
@@ -118,7 +119,7 @@ export default function LotPageClient({
                 {currentLanguage === "kz" ? "Баға / Салмақ / Мәртебе" : currentLanguage === "en" ? "Price / Weight / Status" : "Цена / Вес / Статус"}
               </p>
               <div className={styles.priceLine}>
-                <p className={styles.price}>{item.price}</p>
+                <p className={styles.price}><SalePrice productKey={`coffee:${item.slug}`} base={parseKztPrice(item.price)} language={currentLanguage} fallback={item.price}/></p>
                 <p className={styles.size}>{content.size}</p>
                 <p className={styles.size}>{content.status}</p>
               </div>
