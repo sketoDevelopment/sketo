@@ -4,7 +4,7 @@ import { discountPercent, type DiscountProduct, type DiscountRule } from '@/lib/
 import { categoryLabel } from '@/app/accessories/model';
 import { equipmentTypeLabels, type EquipmentType } from '@/app/catalog/equipment/equipment-data';
 import EditorSelect from '../accessories/EditorSelect';
-import { saveDiscount, setDiscountEnabled } from './actions';
+import { saveDiscount, setDiscountEnabled, deleteDiscount } from './actions';
 import styles from './discounts.module.css';
 const kindNames: Record<string,string> = { accessory: 'Аксессуары', equipment: 'Оборудование', coffee: 'Кофе' };
 function categoryName(key: string) {
@@ -51,5 +51,17 @@ export default function DiscountForm({ id, products, rule, onCreateAnother }: { 
     <div className={styles.preview}><strong>−{percent || 0}%</strong><span>Товаров в выбранной области: {count}. Все цвета и объёмы входят в акцию. Цена по запросу не меняется.</span></div>
     <button className={styles.action} disabled={pending || !count || percent < 1 || percent > 99}>{pending ? 'Сохраняем…' : rule ? 'Сохранить изменения' : 'Применить скидку'}</button>
     <p className={styles.feedback} role="status">{state.error || state.success}</p>
+  </form>;
+}
+
+export function DiscountDelete({ rule }: { rule: DiscountRule }) {
+  const [confirming,setConfirming]=useState(false);
+  const [state,action,pending]=useActionState(deleteDiscount,{});
+  if (!confirming) return <button type="button" className={styles.deleteButton} onClick={()=>setConfirming(true)}>Удалить акцию</button>;
+  return <form action={action} className={styles.deleteConfirm}>
+    <input type="hidden" name="id" value={rule.id}/><input type="hidden" name="confirm" value="delete"/>
+    <p>Удалить «{rule.name}»? Акция исчезнет из списка и перестанет влиять на цены. Другие скидки продолжат действовать. Восстановления из панели нет.</p>
+    <div><button className={styles.deleteButton} disabled={pending}>{pending?'Удаляем…':'Да, удалить'}</button><button type="button" className={styles.action} disabled={pending} onClick={()=>setConfirming(false)}>Отмена</button></div>
+    <p role="status">{state.error||state.success}</p>
   </form>;
 }

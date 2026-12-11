@@ -49,6 +49,18 @@
   opacity: 0.78;
 }
 
+.floatingTopBarCampaign .languageActive,
+.floatingTopBarCampaign .languageActive:hover,
+.floatingTopBarCampaign .languageActive:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.floatingTopBarCampaign .languageOption {
+  opacity: 0.7;
+}
+
 
 .languageSwitch {
   display: inline-flex;

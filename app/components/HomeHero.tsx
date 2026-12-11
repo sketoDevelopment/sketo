@@ -64,10 +64,12 @@ export default function HomeHero({
           return Boolean(rect && rect.top <= 72 && rect.bottom > 72);
         };
         const featured = document.getElementById("featured-product")?.dataset.headerTone === "light" && coversHeader("featured-product");
-        const light = featured || coversHeader("quote-section");
+        const campaign = coversHeader("special-offers");
+        const light = featured || campaign || coversHeader("quote-section");
         topBarRef.current?.classList.toggle(styles.floatingTopBarLight, light);
+        topBarRef.current?.classList.toggle(styles.floatingTopBarCampaign, campaign);
         cartWrapRef.current?.classList.toggle(styles.floatingTopBarLight, light);
-        logoWrapRef.current?.classList.toggle(styles.floatingLogoLight, Boolean(featured));
+        logoWrapRef.current?.classList.toggle(styles.floatingLogoLight, Boolean(featured || campaign));
       };
       ScrollTrigger.create({start: 0, end: "max", onUpdate: updateContrast, onRefresh: updateContrast});
       const observer = new MutationObserver(updateContrast);
@@ -76,6 +78,7 @@ export default function HomeHero({
       return () => {
         observer.disconnect();
         topBarRef.current?.classList.remove(styles.floatingTopBarLight);
+        topBarRef.current?.classList.remove(styles.floatingTopBarCampaign);
         cartWrapRef.current?.classList.remove(styles.floatingTopBarLight);
         logoWrapRef.current?.classList.remove(styles.floatingLogoLight);
       };

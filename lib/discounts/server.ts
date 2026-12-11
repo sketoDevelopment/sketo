@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { loyaltyDb } from '@/lib/loyalty/database';
 import { discountMap, type DiscountProduct, type DiscountRule } from './model';
 export async function readRules(tx: postgres.TransactionSql): Promise<DiscountRule[]> {
-  return Array.from(await tx<DiscountRule[]>`SELECT id,name,percent,scope,targets,enabled FROM public.catalog_discounts ORDER BY created_at DESC,id`);
+  return Array.from(await tx<DiscountRule[]>`SELECT id,name,percent,scope,targets,enabled FROM public.catalog_discounts d WHERE NOT EXISTS (SELECT 1 FROM public.catalog_discount_events e WHERE e.discount_id=d.id AND e.after_value->>'deleted'='true') ORDER BY created_at DESC,id`);
 }
 export async function readDiscountProducts(tx: postgres.TransactionSql, publicOnly = false): Promise<DiscountProduct[]> {
   const rows = await tx`SELECT type::text AS kind,slug,name,equipment_type::text AS category,filters FROM public.products WHERE (NOT ${publicOnly} OR editorial_state='published')

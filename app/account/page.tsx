@@ -11,13 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab } = await searchParams;
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string; ordersPage?: string | string[] }> }) {
+  const { tab, ordersPage } = await searchParams;
   const client = await createClient();
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user) redirect("/account/login");
   const { data: profile, error: profileError } = await client.from("customer_profiles")
     .select("full_name,phone,account_type,company_name,bin").eq("user_id", user.id).maybeSingle();
   if (profileError) throw new Error("Customer profile unavailable");
-  return <AccountClient initialTab={tab === "partner" ? "partner" : tab === "information" ? "information" : "profile"} partner={<Suspense fallback={<p role="status">Загрузка / Loading / Жүктелуде…</p>}><PartnerContent userId={user.id} /></Suspense>} profile={(profile as CustomerProfile | null) ?? emptyProfile} email={user.email ?? ""} />;
+  return <AccountClient initialTab={tab === "partner" ? "partner" : tab === "information" ? "information" : "profile"} partner={<Suspense fallback={<p role="status">Загрузка / Loading / Жүктелуде…</p>}><PartnerContent userId={user.id} ordersPage={ordersPage} /></Suspense>} profile={(profile as CustomerProfile | null) ?? emptyProfile} email={user.email ?? ""} />;
 }

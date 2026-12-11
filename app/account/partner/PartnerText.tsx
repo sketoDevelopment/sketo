@@ -1,6 +1,8 @@
 "use client";
 import usePersistentLanguage from '@/app/components/usePersistentLanguage';
 const translations: Record<string, { en: string; kz: string }> = {
+ "← Назад": {en:"← Previous",kz:"← Артқа"},
+ "Далее →": {en:"Next →",kz:"Келесі →"},
  "На согласовании с менеджером": {en:"Being discussed with the manager",kz:"Менеджермен келісілуде"},
  "Отправьте заявку и согласуйте цены, оплату и использование бонусов с менеджером в WhatsApp. Возвращаться на сайт для подтверждения не нужно.": {en:"Submit your request and agree prices, payment and bonus use with your manager on WhatsApp. No further confirmation on the website is needed.",kz:"Өтінім жіберіп, бағаны, төлемді және бонус қолдануды менеджермен WhatsApp-та келісіңіз. Сайтта қайта растау қажет емес."},
  "Ожидает вашего согласования": {en:"Awaiting your approval",kz:"Сіздің келісіміңізді күтуде"},

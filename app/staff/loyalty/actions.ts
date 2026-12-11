@@ -32,6 +32,7 @@ export async function adjustBalance(_:ActionState,form:FormData) { return run(as
  if(value===0 || !['purchase','adjustment'].includes(mode))throw new LoyaltyError('Укажите ненулевую сумму.');
  const equipment=mode==='purchase'?field(form,'equipment',500):'';
  const orderId=mode==='purchase' && form.get('orderId')?uuid(field(form,'orderId')):null;
+ if(mode==='purchase'&&!orderId&&form.get('externalPurchase')!=='on')throw new LoyaltyError('Для заявки сайта начисляйте бонусы из карточки заказа. Для отдельной покупки подтвердите, что она оформлена вне сайта.');
  await loyaltyDb(async tx=>{
  const a=await lockAccount(tx,id);
  const [existing]=await tx`SELECT id FROM public.loyalty_events WHERE request_key=${key}`;if(existing)return;
@@ -72,6 +73,10 @@ export async function processOrder(_:ActionState,form:FormData) { return run(asy
 
  if(decision==='confirmed'&&a.status!=='approved')throw new LoyaltyError('Участие клиента не подтверждено или приостановлено.');
  const bonus=Number(o.bonus);
+ if(decision==='confirmed'&&bonus>0){
+  const [settings]=await tx`SELECT enabled FROM public.loyalty_settings WHERE id=true FOR SHARE`;
+  if(!settings?.enabled)throw new LoyaltyError('Бонусная программа выключена. Включите её или сохраните заявку без списания бонусов.');
+ }
  let earned=0;
  if(decision==='refunded') {
   const [award]=await tx`SELECT coalesce(sum(amount),0)::text AS total FROM public.loyalty_events WHERE order_id=${id} AND kind='purchase'`;

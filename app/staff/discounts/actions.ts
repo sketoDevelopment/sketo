@@ -20,6 +20,8 @@ export async function saveDiscount(_: DiscountState, form: FormData): Promise<Di
       const allowed = new Set(scope === 'product' ? products.map(p => p.key) : scope === 'category' ? products.flatMap(p => p.categories) : ['coffee','equipment','accessory']);
       if ((scope === 'all' && targets.length) || (scope !== 'all' && (!targets.length || targets.length > 5000 || targets.some(t => !allowed.has(t))))) throw new Error('targets');
       const [before] = await tx`SELECT * FROM public.catalog_discounts WHERE id=${id} FOR UPDATE`;
+      const [deleted] = await tx`SELECT id FROM public.catalog_discount_events WHERE discount_id=${id} AND after_value->>'deleted'='true' LIMIT 1`;
+      if (deleted) throw new Error('deleted');
       const [after] = await tx`INSERT INTO public.catalog_discounts(id,name,percent,scope,targets,created_by,updated_by)
         VALUES(${id},${name},${percent},${scope},${tx.array(targets)},${actor.userId},${actor.userId})
         ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,percent=EXCLUDED.percent,scope=EXCLUDED.scope,targets=EXCLUDED.targets,updated_by=EXCLUDED.updated_by,updated_at=now() RETURNING *`;
@@ -36,6 +38,8 @@ export async function setDiscountEnabled(_: DiscountState, form: FormData): Prom
   try {
     await loyaltyDb(async tx => {
       const [before] = await tx`SELECT * FROM public.catalog_discounts WHERE id=${id} FOR UPDATE`;
+      const [deleted] = await tx`SELECT id FROM public.catalog_discount_events WHERE discount_id=${id} AND after_value->>'deleted'='true' LIMIT 1`;
+      if (deleted) throw new Error('deleted');
       if (!before) throw new Error('missing');
       if (before.enabled === enabled) return;
       const [after] = await tx`UPDATE public.catalog_discounts SET enabled=${enabled},updated_by=${actor.userId},updated_at=now() WHERE id=${id} RETURNING *`;
@@ -89,4 +93,23 @@ export async function savePromotionSettings(_: DiscountState, form:FormData):Pro
     updateTag('sale-banner-settings');revalidatePath('/');revalidatePath('/staff/discounts');
     return {success:'Настройки показа сохранены. Цены и скидки не изменены.'};
   }catch{return {error:'Не удалось сохранить. Проверьте товар и даты показа.'};}
+}
+
+export async function deleteDiscount(_: DiscountState, form: FormData): Promise<DiscountState> {
+  const actor = await requireAdmin();
+  const id = String(form.get('id') ?? '');
+  if (!/^[a-f0-9-]{36}$/i.test(id) || form.get('confirm') !== 'delete') return { error: 'Подтвердите удаление акции.' };
+  try {
+    await loyaltyDb(async tx => {
+      const [before] = await tx`SELECT * FROM public.catalog_discounts WHERE id=${id} FOR UPDATE`;
+      if (!before) return;
+      const [deleted] = await tx`SELECT id FROM public.catalog_discount_events WHERE discount_id=${id} AND after_value->>'deleted'='true' LIMIT 1`;
+      if (deleted) return;
+      await tx`UPDATE public.catalog_discounts SET enabled=false,updated_by=${actor.userId},updated_at=now() WHERE id=${id}`;
+      await tx`INSERT INTO public.catalog_discount_events(discount_id,actor_id,before_value,after_value) VALUES(${id},${actor.userId},${tx.json(before)},${tx.json({...before,enabled:false,deleted:true})})`;
+    });
+    updateTag('catalog-discounts');
+    revalidatePath('/staff/discounts');
+    return { success: 'Акция удалена.' };
+  } catch { return { error: 'Не удалось удалить акцию. Обновите страницу и повторите.' }; }
 }

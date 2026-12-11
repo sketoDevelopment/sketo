@@ -62,3 +62,6 @@
 .citySelectOption[aria-selected="true"] { background: #2d3134; color: #f2f0eb; }
 
 .embedded > :first-child + .section { padding-top: 0; border-top: 0; }
+
+.pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2rem; }
+.pagination a { text-underline-offset: .2em; }
