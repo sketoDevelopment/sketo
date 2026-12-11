@@ -47,7 +47,7 @@ export default function AccessoryPageClient({ item, recommendations, initialLang
   return <main className={styles.page}><div className={styles.contentShell}>
     <div className={styles.topBar}><Link href="/" className={styles.homeLogo} aria-label="Sketo">sketo.</Link><ShopHeaderActions value={language} onChange={setLanguage} /></div>
     <section className={styles.layout}>
-      <Link href="/accessories" prefetch={true} className={styles.backLink}>{label(language, "Назад к аксессуарам", "Back to accessories", "Аксессуарларға оралу")}</Link>
+      <Link href="/accessories" prefetch={true} scroll={false} className={styles.backLink}>{label(language, "Назад к аксессуарам", "Back to accessories", "Аксессуарларға оралу")}</Link>
       <div className={`${styles.techMeta} ${local.techMeta}`}><p className={styles.techMetaText}>{item.brand}</p><p className={styles.techMetaText}>{label(language, "Галерея", "Gallery", "Галерея")} / {String(images.length).padStart(2, "0")}</p></div>
       <EquipmentMediaGallery key={`${variant.id}:${selectedVolume?.id ?? ''}`} images={images.length ? images.map(i => i.url) : ["/image-unavailable.svg"]} name={`${content.name} — ${variant.color}`} language={language} unoptimized />
       <div className={styles.infoPanel}>

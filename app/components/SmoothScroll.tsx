@@ -43,6 +43,8 @@ export default function SmoothScroll({
   }, [isStaff]);
 
   useEffect(() => {
+    // Catalogs restore their own filters and position once their grid has mounted.
+    if (["/catalog", "/equipment", "/catalog/equipment", "/accessories"].includes(pathname)) return;
     const smoother = ScrollSmoother.get();
 
     if (!smoother) {

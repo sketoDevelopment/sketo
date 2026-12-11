@@ -10,6 +10,9 @@ import {
   useState,
 } from "react";
 
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
 type StoredCatalogView<T> = {
   state: T;
   scrollY: number;
@@ -34,7 +37,6 @@ export default function useCatalogViewState<T>({
   const [state, setState] = useState(initialState);
   const stateRef = useRef(state);
   const scrollYRef = useRef(0);
-  const restoreFrameRef = useRef<number | null>(null);
   const restoredRef = useRef(false);
   const [isRestored, setIsRestored] = useState(false);
 
@@ -69,23 +71,18 @@ export default function useCatalogViewState<T>({
     setIsRestored(true);
   }, [parse, storageKey]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isRestored) return;
 
-    const firstFrame = window.requestAnimationFrame(() => {
-      const secondFrame = window.requestAnimationFrame(() => {
-        window.scrollTo({ top: scrollYRef.current, behavior: "auto" });
-      });
-
-      restoreFrameRef.current = secondFrame;
-    });
-    restoreFrameRef.current = firstFrame;
-
-    return () => {
-      if (restoreFrameRef.current !== null) {
-        window.cancelAnimationFrame(restoreFrameRef.current);
-      }
-    };
+    // The restored filters and expanded grid are now committed. Synchronize
+    // scroll before paint, without showing the grid at the top for two frames.
+    const smoother = ScrollSmoother.get();
+    if (smoother) {
+      ScrollTrigger.refresh();
+      smoother.scrollTop(scrollYRef.current);
+    } else {
+      window.scrollTo({ top: scrollYRef.current, behavior: "instant" });
+    }
   }, [isRestored]);
 
   useEffect(() => {
@@ -104,7 +101,7 @@ export default function useCatalogViewState<T>({
   const saveScrollPosition = useCallback(() => {
     if (!restoredRef.current) return;
 
-    const scrollY = Math.max(0, window.scrollY);
+    const scrollY = Math.max(0, ScrollSmoother.get()?.scrollTop() ?? window.scrollY);
     scrollYRef.current = scrollY;
 
     try {
@@ -122,7 +119,7 @@ export default function useCatalogViewState<T>({
 
     return () => {
       window.removeEventListener("pagehide", saveScrollPosition);
-      saveScrollPosition();
+      // Navigation links save before leaving; cleanup runs after the next route may reset scroll.
     };
   }, [saveScrollPosition]);
 

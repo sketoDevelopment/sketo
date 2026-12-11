@@ -19,8 +19,9 @@
 .copy { width:47%; padding-bottom:2rem; }
 .copy h2 { font-family:var(--font-commissioner-display); font-weight:800; font-size:4rem; line-height:.94; letter-spacing:-.05em; margin:0 0 1.5rem; }
 .copy h2 span { display:block; width:fit-content; }
+.copy h2 span:nth-child(2) { letter-spacing:.015em; }
 .copy p { max-width:26rem; font-family:var(--font-basis-mono); font-size:clamp(.9rem,1.2vw,1.25rem); line-height:1.5; margin:0 0 2rem; }
-.cta { display:inline-flex; align-items:center; justify-content:space-between; gap:1.5rem; max-width:100%; padding:18px 22px; background:#f2f0eb; color:#b80808; font:clamp(12px,1vw,16px)/1.4 var(--font-basis-mono); text-decoration:none; }
+.cta { display:inline-flex; align-items:center; justify-content:space-between; gap:1.5rem; max-width:100%; padding:7px 19px; background:#f2f0eb; color:#b80808; font:clamp(12px,1vw,16px)/1.4 var(--font-basis-mono); text-decoration:none; }
 .cta span { font-size:24px; flex-shrink:0; }
 .cta:hover { background:#fff; }
 .cta:focus-visible { outline:2px solid #f2f0eb; outline-offset:5px; }
@@ -46,7 +47,7 @@
 }
 @media(max-width:640px) {
   .copy h2 { font-size:2rem; }
-  .cta { font-size:12px; padding:14px 16px; }
+  .cta { font-size:12px; }
   .banner footer { font-size:10px; }
 }
 @media(max-height:580px) and (orientation:landscape) {
@@ -54,6 +55,6 @@
   .copy { padding-bottom:1.5rem; }
   .copy h2 { font-size:2rem; margin-bottom:1rem; }
   .copy p { margin-bottom:1rem; font-size:.9rem; }
-  .cta { padding:10px 14px; font-size:11px; }
+  .cta { font-size:11px; }
   .offer strong { font-size:6vw; }
 }
